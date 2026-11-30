@@ -100,7 +100,7 @@ Incomplete on purpose:
 - Customer names only from `prisma/seed.ts` and `prisma/extra-accounts.ts`.
 - Comments in code must not cite Slack, GitHub, or issue-tracker URLs.
 - Do not rename Collections / Nudge / Pulse / Slatebook / Harborbill, and never reintroduce retired pre-remap names.
-- Do not add Deno workflows or GitHub Actions starters. Do not add better-sqlite3.
+- Do not add Deno workflows or GitHub Actions starters. The one allowed workflow is `.github/workflows/ledgerly-ci.yml` (lint, build, `npm test`, non-blocking `test:a11y`). It stays red on the planted suggested-credit test; do not edit tests to fix it. Do not add better-sqlite3.
 - Do not add talk-track / speaker-note skills. Do not add a fourth catalog-solving agent. Runbook beats live in `runbooks/meta.ts`.
 - Do not rename the FilterPills query key from `state` to `status` unless asked.
 - Do not add a Prisma/SQLite MCP or restore the `mcp/` directory. Query the seed with Prisma (`write-prisma-query`) or the HTTP API.
