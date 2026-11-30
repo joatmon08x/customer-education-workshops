@@ -1,0 +1,82 @@
+name: Ledgerly CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ledgerly/**"
+      - ".github/workflows/ledgerly-ci.yml"
+  pull_request:
+    paths:
+      - "ledgerly/**"
+      - ".github/workflows/ledgerly-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ledgerly-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: ledgerly
+
+jobs:
+  check:
+    name: Lint, build, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ledgerly/package-lock.json
+
+      - run: npm ci
+
+      - run: npx prisma generate
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      # Creates prisma/dev.db and loads the deterministic Fieldnote data.
+      - name: Seed database
+        run: npx prisma db seed
+
+      - name: Build
+        run: npm run build
+
+      # tests/suggested-credit-api.test.ts is a planted failure on a clean
+      # tree (client still selects deprecated v1). This job stays red until
+      # that migration lands; do not edit the test to get green.
+      - name: Test
+        run: npm test
+
+  a11y:
+    name: WCAG contrast and labels (non-blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ledgerly/package-lock.json
+
+      - run: npm ci
+
+      - run: npx prisma generate
+
+      # Red today on contrast only. Kept separate from `npm test` on purpose.
+      - name: A11y tests
+        run: npm run test:a11y
