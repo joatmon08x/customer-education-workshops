@@ -33,6 +33,10 @@ const PLACEHOLDERS: { token: string; value: string; note?: string }[] = [
   { token: "<backup-png>", value: BACKUP_PNG, note: "(untracked local export)" },
 ];
 
+const PLACEHOLDER_MAPPINGS = PLACEHOLDERS.map(
+  (item) => `${item.token} = ${item.value}${item.note ? ` ${item.note}` : ""}`,
+).join("\n");
+
 const PREFLIGHT = [
   "Open `ledgerly/` on a clean `main` branch (`git status` clean, no leftover `<demo-branch>`).",
   "Confirm `ledgerly/.cursor/rules/ledgerly-design-system.mdc` does not exist yet (created live in Step 4).",
@@ -45,7 +49,7 @@ const PREFLIGHT = [
 
 const RESET_COMMANDS = [
   "git checkout -- .",
-  "git clean -fd app/customers .cursor/rules/ledgerly-design-system.mdc .cursor/plans/collections-command-center.md docs/handoff-collections-command-center.md public/images/ccc-frame-backup.png",
+  "git clean -fd app/customers .cursor/rules/ledgerly-design-system.mdc .cursor/skills/audit-design-drift .cursor/plans/collections-command-center.md docs/handoff-collections-command-center.md public/images/ccc-frame-backup.png",
   "git checkout main",
   `git branch -D ${BRANCH}`,
   "npm run demo:reset",
@@ -57,8 +61,8 @@ const RESET_FOLLOWUP = [
 ];
 
 const FALLBACKS = [
-  "Step 2 (`loading.tsx` skipped, saves about one minute): Run `Read @ledgerly/app/collections/loading.tsx and explain its loading state. Don't change anything.`",
-  "Step 3 (Figma MCP offline or slow, saves about two minutes): Attach `<backup-png>` and run `Compare <backup-png> to @ledgerly/prds/prd-01-collections-command-center.md, @ledgerly/app/globals.css, and @ledgerly/components/ui. List mismatches. Don't change anything.`",
+  "Step 2 (`loading.tsx` skipped, saves about one minute): Run `Read @ledgerly/app/collections/loading.tsx and explain its loading state.`",
+  "Step 3 (Figma MCP offline or slow, saves about two minutes): Use the Step 3 fallback prompt, which compares the backup PNG at `ledgerly/public/images/ccc-frame-backup.png` instead of the live Figma frames.",
   "Step 8 (Batch edits unavailable, saves about one minute): Enter the three notes directly in `Design 2 Prototype`.",
   "Step 10 (Figma MCP read-only or skipped for time, saves about three minutes): Keep Agent's proposed token and copy delta checklist or post it as a Figma comment.",
   "Step 11b (GitHub offline or skipped for time, saves about two minutes): Skip Step 11b and present `ledgerly/docs/handoff-collections-command-center.md` locally.",
@@ -66,7 +70,7 @@ const FALLBACKS = [
 
 const OUT_OF_SCOPE = [
   "No database schema changes: Collection notes, Nudge activity, and recorded payments stay in client-side state during the demo so Prisma migrations do not slow down the live build.",
-  "No Ask mode file writes: Step 4 must switch `Design 1 Explore` from Ask mode to Agent mode before running `/create-rule`.",
+  "No Ask mode file writes: Step 3 switches `Design 1 Explore` from Ask mode to Agent mode before Step 4 runs `/create-rule`.",
 ];
 
 const UNVERIFIED = [
@@ -124,11 +128,11 @@ const SECTIONS = [
         dos: ["Enter and submit the prompt in `Design 1 Explore` while in Ask mode."],
         prompt: {
           label: "Prompt",
-          text: "Explain how @ledgerly/app/collections/page.tsx works, what components it uses, and every UI state. Don't change anything.",
+          text: "Explain how @ledgerly/app/collections/page.tsx works, what components it uses, and every UI state.",
         },
         fallbackPrompt: {
           label: "Fallback (if Agent skips `loading.tsx`)",
-          text: "Read @ledgerly/app/collections/loading.tsx and explain its loading state. Don't change anything.",
+          text: "Read @ledgerly/app/collections/loading.tsx and explain its loading state.",
         },
       },
     ],
@@ -141,31 +145,33 @@ const SECTIONS = [
         id: "3",
         title: "Compare the Figma frames to the product requirements document (PRD), tokens, and components",
         chat: "Design 1 Explore",
-        mode: "Ask",
+        mode: "Agent (switch from Ask to Agent)",
         say: "With Figma MCP connected, Agent reads our live frames and compares them against the product requirements document (PRD), `globals.css` tokens, and `components/ui`, flagging only what is new or mismatched.",
         tell: "Connecting Figma directly removes manual redlining and surfaces token or component gaps before prototyping starts.",
         show: "Agent lists matching tokens and primitives alongside net-new Collections components and any PRD mismatches.",
-        dos: ["Submit the prompt referencing the three staged Figma frames."],
+        dos: [
+          "Switch `Design 1 Explore` from Ask mode to Agent mode.",
+          "Submit the prompt referencing the three Collections Command Center frames in Figma.",
+        ],
         prompt: {
           label: "Prompt",
-          text: "Compare <overdue-book-frame>, <customer-detail-frame>, and <record-payment-frame> to @ledgerly/prds/prd-01-collections-command-center.md, @ledgerly/app/globals.css, and @ledgerly/components/ui. List mismatches. Don't change anything.",
+          text: "Compare the Overdue Book, Customer Detail, and Record Payment frames in Figma to @ledgerly/prds/prd-01-collections-command-center.md, @ledgerly/app/globals.css, and @ledgerly/components/ui. List mismatches. Don't change anything.",
         },
         fallbackPrompt: {
-          label: "Fallback (if Figma MCP is slow or offline, attach `<backup-png>`)",
-          text: "Compare <backup-png> to @ledgerly/prds/prd-01-collections-command-center.md, @ledgerly/app/globals.css, and @ledgerly/components/ui. List mismatches. Don't change anything.",
+          label: "Fallback (if Figma MCP is slow or offline, attach the backup PNG)",
+          text: "Compare the backup PNG at ledgerly/public/images/ccc-frame-backup.png to @ledgerly/prds/prd-01-collections-command-center.md, @ledgerly/app/globals.css, and @ledgerly/components/ui. List mismatches. Don't change anything.",
         },
       },
       {
         id: "4",
         title: "Save a design system rule with `/create-rule`",
         chat: "Design 1 Explore",
-        mode: "Agent (switch from Ask to Agent)",
-        say: "Ask mode is read-only, so we switch to Agent mode to write our design system rule. Now every future build reuses `globals.css` tokens and `components/ui` instead of inventing hex colors.",
+        mode: "Agent",
+        say: "Agent mode can write files, so we save our design system rule now. Every future build reuses `globals.css` tokens and `components/ui` instead of inventing hex colors.",
         tell: "Rules persist design system guardrails across chats so designers do not repeat token instructions.",
         show: "`ledgerly/.cursor/rules/ledgerly-design-system.mdc` saved in the repo.",
         dos: [
-          "Switch `Design 1 Explore` from Ask mode to Agent mode.",
-          "Submit the `/create-rule` prompt.",
+          "Submit the `/create-rule` prompt in `Design 1 Explore`.",
           "Open `ledgerly/.cursor/rules/ledgerly-design-system.mdc` to verify the saved rule.",
         ],
         prompt: {
@@ -282,6 +288,23 @@ const SECTIONS = [
         prompt: {
           label: "Prompt",
           text: "Audit @ledgerly/app/collections/page.tsx and @ledgerly/app/customers/[id]/page.tsx against ledgerly-design-system.mdc. List any drift. Don't change files.",
+        },
+      },
+      {
+        id: "9a2",
+        title: "Save the audit as a reusable skill",
+        chat: "Design 2 Prototype",
+        mode: "Agent",
+        say: "Now that the audit works, we save it as a skill so the next audit runs with one command and the same concise output.",
+        tell: "Turning a repeated check into a skill makes the drift audit repeatable for anyone on the design team.",
+        show: "`ledgerly/.cursor/skills/audit-design-drift/SKILL.md` saved in the repo.",
+        dos: [
+          "Submit the `/create-skill` prompt in `Design 2 Prototype`.",
+          "Open `ledgerly/.cursor/skills/audit-design-drift/SKILL.md` to verify the saved skill.",
+        ],
+        prompt: {
+          label: "Prompt",
+          text: "/create-skill Save as audit-design-drift. Audit @ledgerly/app/collections/page.tsx and @ledgerly/app/customers/[id]/page.tsx against ledgerly-design-system.mdc. Output a concise drift list grouped by file. Don't change files.",
         },
       },
       {
@@ -507,6 +530,13 @@ export default function DesignRunbook() {
         <CardHeader>Locked placeholders and values</CardHeader>
         <CardBody>
           <Stack gap={16}>
+            <Row gap={8} align="center">
+              <Text size="small" tone="secondary" weight="semibold">
+                All mappings
+              </Text>
+              <Spacer />
+              <CopyButton text={PLACEHOLDER_MAPPINGS} />
+            </Row>
             {PLACEHOLDERS.map((item) => (
               <Stack key={item.token} gap={6}>
                 <Row gap={8} align="center">
