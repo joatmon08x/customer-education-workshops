@@ -13,6 +13,7 @@ import {
   Search,
   Settings,
   Sparkles,
+  Users,
   X,
 } from "lucide-react";
 import { NoticeBell, type OpenDisputeNotice } from "@/components/notice-bell";
@@ -25,6 +26,7 @@ const NAV = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/invoices", label: "Invoices", icon: FileText },
   { href: "/collections", label: "Collections", icon: Inbox },
+  { href: "/customers", label: "Customers", icon: Users },
   { href: "/disputes", label: "Disputes", icon: Scale },
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;

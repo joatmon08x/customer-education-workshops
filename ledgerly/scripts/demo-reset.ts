@@ -553,11 +553,11 @@ function reseedAndStart(report: Report) {
 function verifyTests(report: Report) {
   if (skipVerify || dryRun) return "skipped";
   const output = command("npm", ["test"], { allowFailure: true });
-  if (!/1 failed[\s\S]*35 passed|35 passed[\s\S]*1 failed/i.test(output)) {
-    throw new Error("The reset suite did not report the expected 1 failed / 35 passed result.");
+  if (!/1 failed[\s\S]*66 passed|66 passed[\s\S]*1 failed/i.test(output)) {
+    throw new Error("The reset suite did not report the expected 1 failed / 66 passed result.");
   }
-  report.completed.push("Confirmed the expected 1 failed / 35 passed test result.");
-  return "1 failed / 35 passed";
+  report.completed.push("Confirmed the expected 1 failed / 66 passed test result.");
+  return "1 failed / 66 passed";
 }
 
 async function cancelWithLinearApi(event: SessionEvent, report: Report) {
