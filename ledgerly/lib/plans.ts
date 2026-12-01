@@ -1,3 +1,5 @@
+import { formatUsd } from "@/lib/money";
+
 export const PLAN_IDS = ["STARTER", "GROWTH", "SCALE"] as const;
 
 export type PlanId = (typeof PLAN_IDS)[number];
@@ -34,4 +36,19 @@ export function planLabel(plan: string): string {
     throw new Error(`Unknown plan "${plan}".`);
   }
   return PLAN_LABEL[plan];
+}
+
+export function planDisplayName(plan: string): string {
+  return isPlanId(plan) ? PLAN_LABEL[plan] : plan;
+}
+
+export const AMOUNT_MASK_LABEL = "Upgrade to view amounts";
+
+/** Dollar figures show only on the paid catalog. Any other plan id gets the upgrade affordance. */
+export function amountsVisible(plan: string): boolean {
+  return isPlanId(plan);
+}
+
+export function displayAmount(cents: number, plan: string): string {
+  return amountsVisible(plan) ? formatUsd(cents) : AMOUNT_MASK_LABEL;
 }

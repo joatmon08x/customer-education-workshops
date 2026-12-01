@@ -9,12 +9,15 @@ import {
   percentChange,
   revenueSeries,
 } from "@/lib/dashboard";
+import { DEMO_AS_OF } from "@/lib/clock";
+import { collectionsKpi } from "@/lib/collections";
 import type { DisputeStatus, InvoiceStatus } from "@/lib/status";
 
 const invoiceInclude = {
   customer: true,
   lines: true,
   disputes: true,
+  payments: true,
 } as const;
 
 const disputeInclude = {
@@ -27,13 +30,15 @@ const disputeInclude = {
 } as const;
 
 export async function getDashboard() {
-  const [invoices, disputes, customers] = await Promise.all([
+  const [invoices, disputes, customers, activities] = await Promise.all([
     prisma.invoice.findMany({ include: invoiceInclude, orderBy: { issuedOn: "desc" } }),
     prisma.dispute.findMany({ include: disputeInclude, orderBy: { openedOn: "desc" } }),
     prisma.customer.findMany(),
+    prisma.activity.findMany({ select: { occurredOn: true } }),
   ]);
 
   const { currentStart, currentEnd, priorStart, priorEnd } = DASHBOARD_WINDOWS;
+  const collections = collectionsKpi(invoices, activities, DEMO_AS_OF);
   const collectedCurrent = collectedCents(invoices, currentStart, currentEnd);
   const collectedPrior = collectedCents(invoices, priorStart, priorEnd);
   const openCurrent = openCentsAt(invoices, currentEnd);
@@ -51,6 +56,7 @@ export async function getDashboard() {
     disputes,
     series: revenueSeries(invoices, currentStart, currentEnd),
     breakdown: disputeBreakdown(disputes),
+    collections,
     kpis: {
       mrrCents: catalogMrrCents(customers),
       accountCount: customers.length,
@@ -72,6 +78,32 @@ export async function getDashboard() {
       openDisputeCount: openDisputes.length,
     },
   };
+}
+
+const bookInclude = {
+  payments: true,
+  disputes: true,
+} as const;
+
+export async function getCustomersWithBook() {
+  return prisma.customer.findMany({
+    include: { invoices: { include: bookInclude } },
+    orderBy: { name: "asc" },
+  });
+}
+
+export async function getCustomerAccount(id: string) {
+  return prisma.customer.findUnique({
+    where: { id },
+    include: {
+      invoices: { include: bookInclude, orderBy: { dueOn: "asc" } },
+      notes: { orderBy: { createdAt: "desc" } },
+      activities: {
+        include: { note: true, invoice: true },
+        orderBy: { createdAt: "desc" },
+      },
+    },
+  });
 }
 
 export async function getInvoices(filters?: { status?: string; q?: string }) {
