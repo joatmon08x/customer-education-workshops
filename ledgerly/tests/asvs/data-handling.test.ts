@@ -208,9 +208,11 @@ describe("v5.0.0-14.2.3", () => {
       expect(response.status).toBe(200);
       expect(bodies).toHaveLength(1);
       const payload = JSON.parse(bodies[0]) as Record<string, unknown>;
-      expect(payload.ticket_id).toBeTruthy();
-      expect(payload).not.toHaveProperty("customer");
-      expect(JSON.stringify(payload)).not.toMatch(/email|contactName/);
+      const serialized = JSON.stringify(payload);
+      expect(typeof payload.ticket_id).toBe("string");
+      expect("customer" in payload).toBe(false);
+      expect(serialized.includes("email")).toBe(false);
+      expect(serialized.includes("contactName")).toBe(false);
     } finally {
       vi.unstubAllGlobals();
     }

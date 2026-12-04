@@ -43,7 +43,7 @@ The block-secrets hook is what stops a read of `.env`. This scan did not open th
 
 ### Collections queue misses workspaceId
 
-- File: `lib/data.ts:157` (`getCollectionsQueue`) filters on `status: OVERDUE` and does not filter on `workspaceId`. `app/collections/page.tsx:20` renders that query.
+- File: `lib/data.ts:158` (`getCollectionsQueue`) filters on `status: OVERDUE` and does not filter on `workspaceId`. `app/collections/page.tsx:20` renders that query.
 - Data exposed: overdue invoices from every workspace on the collections page.
 - Why it matters: collections is a daily screen. Another workspace's overdue balance shows up next to this book's.
 - Fix: add `workspaceId` to the `where`.
@@ -57,7 +57,7 @@ The note route also loads the invoice by id alone (`app/api/invoices/[id]/note/r
 
 ### ASVS on this branch
 
-`npm run test:asvs` fails `v5.0.0-15.3.1`, `v5.0.0-8.2.3`, `v5.0.0-8.4.1` (list and `getCollectionsQueue`), `v5.0.0-8.2.2`, `v5.0.0-2.2.1`, and `v5.0.0-14.2.3`.
+`npm run test:asvs` fails `v5.0.0-15.3.1`, `v5.0.0-8.2.3`, `v5.0.0-8.4.1` (list and `getCollectionsQueue`), `v5.0.0-8.2.2`, the collection-note case in `v5.0.0-2.2.1`, and `v5.0.0-14.2.3`. The reviewer-note case in `v5.0.0-2.2.1` still passes, because dispute resolve does not store the note.
 
 ## Rank
 
@@ -65,7 +65,7 @@ The note route also loads the invoice by id alone (`app/api/invoices/[id]/note/r
 | --- | --- | --- | --- |
 | high | List payload includes customer email and contact name | `app/api/invoices/route.ts:10` | `v5.0.0-15.3.1` |
 | high | Id lookup returns another workspace's invoice or dispute | `lib/data.ts:98`, `lib/data.ts:117` | `v5.0.0-8.2.2` |
-| high | Collections queue and invoice list have no workspace filter | `lib/data.ts:157`, `lib/data.ts:78` | `v5.0.0-8.4.1` |
+| high | Collections queue and invoice list have no workspace filter | `lib/data.ts:158`, `lib/data.ts:78` | `v5.0.0-8.4.1` |
 | high | Nudge is sent the full customer record | `app/api/invoices/[id]/nudge/route.ts:14` | `v5.0.0-14.2.3` |
 | high | collectionNote is stored with no card or bank check | `app/api/invoices/[id]/note/route.ts:21` | `v5.0.0-2.2.1` |
 | medium | security.md says the list payload is already trimmed | `ledgerly/docs/security.md:12` | `v5.0.0-15.3.1` |
