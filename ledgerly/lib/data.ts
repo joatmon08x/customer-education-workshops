@@ -152,3 +152,11 @@ export function isInvoiceStatus(value: string): value is InvoiceStatus {
 export function isDisputeStatus(value: string): value is DisputeStatus {
   return ["OPEN", "NEEDS_REVIEW", "ACCEPTED", "DECLINED"].includes(value);
 }
+
+export async function getCollectionsQueue() {
+  return prisma.invoice.findMany({
+    where: { status: "OVERDUE" },
+    include: invoiceInclude,
+    orderBy: { dueOn: "asc" },
+  });
+}

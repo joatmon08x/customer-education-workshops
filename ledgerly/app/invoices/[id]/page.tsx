@@ -2,10 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
 import { InvoiceStatusBadge, DisputeStatusBadge } from "@/components/status-badge";
+import { CollectionNoteForm } from "@/components/collection-note-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { draftCollectionNote } from "@/lib/collection-note";
 import { DEMO_AS_OF } from "@/lib/clock";
 import { getInvoice } from "@/lib/data";
@@ -129,20 +128,14 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          <Label htmlFor="collection-note">Note to {invoice.customer.contactName}</Label>
-          <Textarea
-            id="collection-note"
+          <CollectionNoteForm
+            invoiceId={invoice.id}
+            contactName={invoice.customer.contactName}
             defaultValue={invoice.collectionNote || noteDraft}
-            rows={4}
           />
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" disabled>
-              Save note
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/invoices">Back to list</Link>
-            </Button>
-          </div>
+          <Button asChild variant="outline">
+            <Link href="/invoices">Back to list</Link>
+          </Button>
         </CardContent>
       </Card>
     </div>

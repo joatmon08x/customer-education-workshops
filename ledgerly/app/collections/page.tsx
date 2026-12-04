@@ -5,7 +5,7 @@ import { InvoiceStatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { DEMO_AS_OF } from "@/lib/clock";
-import { getInvoices } from "@/lib/data";
+import { getCollectionsQueue } from "@/lib/data";
 import { daysBetween, formatDate } from "@/lib/dates";
 import { formatUsd } from "@/lib/money";
 import { isPlanId, planLabel } from "@/lib/plans";
@@ -17,7 +17,7 @@ export const metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function CollectionsPage() {
-  const overdue = (await getInvoices({ status: "OVERDUE" })).filter((invoice) =>
+  const overdue = (await getCollectionsQueue()).filter((invoice) =>
     isPlanId(invoice.plan),
   );
 
