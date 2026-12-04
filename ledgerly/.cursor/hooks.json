@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "command": ".cursor/hooks/block-secrets.sh",
+        "matcher": "Read|Write|Delete|Grep|Shell"
+      }
+    ]
+  }
+}
