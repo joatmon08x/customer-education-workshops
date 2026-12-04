@@ -1518,6 +1518,22 @@ describe("runbook catalog", () => {
     expect(reset).toContain("301 Reviewer automation");
     const resetScript = readFileSync(join(root, "scripts/demo-reset.ts"), "utf8");
     expect(resetScript).toContain('".cursor/agents/accessibility-manual-reviewer.md"');
+    expect(resetScript).toContain("rehearsal/overdue-book-backup");
+    expect(resetScript).toContain("ledgerly-design-system.mdc");
+    expect(resetScript).toContain("docs/handoff-overdue-book.md");
+    expect(reset, "reset skill must keep the Overdue Book rehearsal backup").toContain(
+      "rehearsal/overdue-book-backup",
+    );
+    expect(resetScript).toContain(
+      "const DEMO_BRANCH_PATTERN = /^(cursor|demo)\\/[A-Za-z0-9][A-Za-z0-9._/-]*$/;",
+    );
+    const demoBranchPattern = /^(cursor|demo)\/[A-Za-z0-9][A-Za-z0-9._/-]*$/;
+    expect(demoBranchPattern.test("demo/delete-me-overdue-book")).toBe(true);
+    expect(demoBranchPattern.test("cursor/collections-command-center-60d4")).toBe(true);
+    expect(demoBranchPattern.test("rehearsal/overdue-book-backup")).toBe(false);
+    expect(resetScript).toMatch(
+      /for \(const name of PRESERVED_LOCAL_BRANCHES\)[\s\S]*deleteLocal\.delete\(name\)/,
+    );
     expect(resetScript, "reset script must delete Linear comments before cancel").toContain(
       "commentDelete",
     );
