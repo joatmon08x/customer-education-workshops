@@ -18,89 +18,92 @@ Cobalt Goods and Silverpine Outfitters below are seed account names from prisma/
 
 ## 1. Final demo steps
 
+Each step is ordered Say, Tell, Shows, Do, Prompt. The fallback is last.
+
 ### Slide 8: Explore an existing feature in the codebase with Agent
 
 Step 1 (built-in browser) about 0.5 to 1 min, estimate
 
 - Say: "Collections reps lose time working overdue accounts from a flat list, and designers wait days for engineering to test a layout change in the real app. Right now /collections lists invoices one by one, newest first, with no totals and disputes buried in small gray text."
-- Do: Go to http://localhost:43173/collections in the built-in browser.
 - Shows: today's flat list of four overdue invoices, newest first. Silverpine Outfitters (INV-1047) is first. The oldest debts are last.
+- Do: Go to http://localhost:43173/collections in the built-in browser.
 - No prompt.
 
 Step 2 (chat Design 1 Explore, Ask mode) about 2 to 2.5 min, estimate
 
+- Shows: an explanation of the page, getInvoices, the Card, Button, and EmptyState components, and the empty and loading states.
 - Do: Open a new chat, rename it Design 1 Explore, and set it to Ask mode.
 - Prompt: `Explain how @ledgerly/app/collections/page.tsx works, its components, and every UI state.`
-- Shows: an explanation of the page, getInvoices, the Card, Button, and EmptyState components, and the empty and loading states.
 - Fallback: `Explain the loading state in @ledgerly/app/collections/loading.tsx.`
 
 ### Slide 11: Connect design context and apply a design system rule
 
 Step 3 (Design 1 Explore, Ask mode) about 3 min, estimate
 
-- Prompt: `Compare https://www.figma.com/design/qLGoC5itCkPFzrUuShEKwJ?node-id=5-100 to section 6.1.1 of @ledgerly/prds/prd-01-collections-command-center.md, @ledgerly/app/globals.css, and @ledgerly/components/ui. List mismatches.`
 - Say: "If Agent flags Activities Today and Last activity, that's expected. PRD section 6.1.1 still requires them as functional requirements (FRs), but the frame dropped them because the app doesn't log activity yet. The design and the PRD disagree, and this step catches that drift before anyone builds."
 - Shows: a list scoped to PRD section 6.1.1. The frame does not cover FR-25 (last activity on the row) or FR-26 (collections activities logged today on the summary strip).
+- Prompt: `Compare https://www.figma.com/design/qLGoC5itCkPFzrUuShEKwJ?node-id=5-100 to section 6.1.1 of @ledgerly/prds/prd-01-collections-command-center.md, @ledgerly/app/globals.css, and @ledgerly/components/ui. List mismatches.`
 - Follow-up, if the answer skips last activity or activities today: `Which FRs in section 6.1.1 does the frame not cover?`
 - Fallback (Figma MCP slow or offline): Attach ledgerly/public/images/ccc-frame-backup.png and enter: `Compare this image to section 6.1.1 of @ledgerly/prds/prd-01-collections-command-center.md and @ledgerly/app/globals.css. List mismatches.`
 - Do not use Figma node 22:731 as a fallback. That node is the old frame, kept only as a rollback copy.
 
 Step 4 (Design 1 Explore, Agent mode) about 1.5 to 2 min, estimate
 
+- Shows: the new rule file at ledgerly/.cursor/rules/ledgerly-design-system.mdc, next to the rules already in that folder.
 - Do: Switch Design 1 Explore to Agent mode.
 - Prompt: `/create-rule Save as ledgerly/.cursor/rules/ledgerly-design-system.mdc. Use @ledgerly/app/globals.css tokens and @ledgerly/components/ui for new UI. Never invent hex colors.`
-- Shows: the new rule file at ledgerly/.cursor/rules/ledgerly-design-system.mdc, next to the rules already in that folder.
 
 ### Slide 14: Use Plan mode to approve an approach and build a prototype
 
 Step 5 (chat Design 2 Prototype, Plan mode) about 4 min, estimate
 
-- Do: Open a new chat, rename it Design 2 Prototype, and switch to Plan mode (Shift+Tab).
-- Prompt: `Plan the Overdue Book from section 6.1.1 of @ledgerly/prds/prd-01-collections-command-center.md and https://www.figma.com/design/qLGoC5itCkPFzrUuShEKwJ?node-id=5-100. Keep routes and data. Ask clarifying questions.`
-- Do: Answer Agent's questions: rows open the existing invoice detail, leave out FR-25 (last activity) and FR-26 (activities today) until activity logging exists, and count OPEN and NEEDS_REVIEW disputes as open. Silverpine Outfitters (INV-1047) is the guaranteed dispute flag, because its dispute is OPEN. Cobalt Goods (INV-1043) is NEEDS_REVIEW, so it flags only when NEEDS_REVIEW counts as open.
 - Shows: a plan for one file, ledgerly/app/collections/page.tsx: one row per customer, oldest first, a summary strip with total overdue and overdue invoice count, and open-dispute flags. No new route. No activities-today card. Silverpine Outfitters (INV-1047) is the guaranteed dispute flag.
+- Do: Open a new chat, rename it Design 2 Prototype, and switch to Plan mode (Shift+Tab).
+- Do: Answer Agent's clarifying questions.
+- Answers: rows open the existing invoice detail; leave out FR-25 and FR-26; count OPEN and NEEDS_REVIEW disputes as open.
+- Prompt: `Plan the Overdue Book from section 6.1.1 of @ledgerly/prds/prd-01-collections-command-center.md and https://www.figma.com/design/qLGoC5itCkPFzrUuShEKwJ?node-id=5-100. Keep routes and data. Ask clarifying questions.`
 
 Step 6 (Design 2 Prototype, Agent mode) about 5 to 6 min, estimate
 
 - Say: "Because we scoped the plan to the Overdue Book, Agent edits one page on our disposable branch demo/delete-me-overdue-book. No new routes and no database changes."
+- Tell (say this while it builds): "Scoping the first build to one screen gets you a real prototype in minutes. Customer Detail is the next slice."
+- Shows: the summary strip (total overdue and overdue invoice count), customers oldest first, and dispute flags on Cobalt Goods (INV-1043) and Silverpine Outfitters (INV-1047). Silverpine Outfitters (INV-1047) is the guaranteed flag, because its dispute is OPEN. Cobalt Goods (INV-1043) shows when the build counts NEEDS_REVIEW as open.
 - Do: Select Build.
 - Do: Reload http://localhost:43173/collections.
-- Shows: the summary strip (total overdue and overdue invoice count), customers oldest first, and dispute flags on Cobalt Goods (INV-1043) and Silverpine Outfitters (INV-1047). Silverpine Outfitters (INV-1047) is the guaranteed flag, because its dispute is OPEN. Cobalt Goods (INV-1043) shows when the build counts NEEDS_REVIEW as open.
 - No prompt. Selecting Build runs the approved plan.
-- Tell (say this while it builds): "Scoping the first build to one screen gets you a real prototype in minutes. Customer Detail is the next slice."
 - Fallback: If the build passes five minutes, stop Agent, then from ledgerly/ run `git reset --hard rehearsal/overdue-book-backup`. Stay on demo/delete-me-overdue-book. Then go on to step 7. The untracked rule file from step 4 stays in the working tree. Do not check out the backup branch.
 
 ### Slide 18: Refine the prototype in Design Mode and hand it off as a draft PR
 
 Step 7 (built-in browser, Design Mode) about 3 to 4 min, estimate
 
+- Shows: the page updates with tighter rows and bolder day counts.
 - Do: On http://localhost:43173/collections, select Annotate (or Design Mode) and turn on Batch edits.
 - Do: Pin Note 1 on an Overdue Book row: Tighten vertical padding so all four customers fit above the fold.
 - Do: Pin Note 2 on a days-past-due label: Increase text contrast and bold the overdue day count.
 - Do: Select Send in the browser toolbar.
 - Prompt (only if using Cmd+L instead of toolbar Send): `Apply my two Design Mode notes to @ledgerly/app/collections/page.tsx.`
-- Shows: the page updates with tighter rows and bolder day counts.
 
 Step 8 (Design 2 Prototype, Agent mode) about 2 to 3 min, estimate
 
-- Prompt: `Audit @ledgerly/app/collections/page.tsx against @ledgerly/.cursor/rules/ledgerly-design-system.mdc and fix any drift.`
 - Shows: Agent lists any hardcoded colors or off-token spacing, replaces them with globals.css tokens and components/ui pieces, and says what it changed.
 - Do (if no drift): Say the rule kept the build on-token, and move on to step 9.
+- Prompt: `Audit @ledgerly/app/collections/page.tsx against @ledgerly/.cursor/rules/ledgerly-design-system.mdc and fix any drift.`
 
 Step 9 (Design 2 Prototype, Agent mode) about 3 to 4 min, estimate
 
-- Prompt: `Push this branch and open a draft PR. Description names Customer Detail (with Nudge and Record Payment) as the next slice, plus UI states and tokens. Wait for my approval.`
-- Do: Approve when Agent pauses before pushing to GitHub. The handoff spec belongs in the PR description, not in a separate doc.
+- Say: "/collections went from a flat invoice list to an Overdue Book reps can work oldest first, with disputes flagged. It's on-token, and it's in a draft PR engineering can review today instead of in a static mock."
 - Shows: a draft PR titled "[demo-delete-me] ..." from demo/delete-me-overdue-book. The always-on rule ledgerly/.cursor/rules/disposable-demo-prs.mdc sets the prefix. The description holds the handoff spec: states (loaded, empty, loading, dispute), tokens used, and Customer Detail (with Nudge and Record Payment) as the next slice.
-- Close Say: "/collections went from a flat invoice list to an Overdue Book reps can work oldest first, with disputes flagged. It's on-token, and it's in a draft PR engineering can review today instead of in a static mock."
+- Do: Approve when Agent pauses before pushing to GitHub. The handoff spec belongs in the PR description, not in a separate doc.
+- Prompt: `Push and open a draft PR. Spec: UI states, tokens, and Customer Detail as next slice. Wait for my approval.`
 - Fallback (GitHub unavailable): `Write the handoff spec to ledgerly/docs/handoff-overdue-book.md.`
 - Do not write ledgerly/docs/handoff-collections-command-center.md. That separate handoff doc stays cut. The reset removes ledgerly/docs/handoff-overdue-book.md if this fallback ran.
 
 Step 10 is off by default. Run it only if time allows, after the PR (Design 2 Prototype, Agent mode). About 4 to 6 min if you run it, estimate.
 
-- Prompt: `Propose Figma updates to https://www.figma.com/design/qLGoC5itCkPFzrUuShEKwJ?node-id=5-100 matching @ledgerly/app/collections/page.tsx. Wait for my approval.`
-- Do: Approve before Agent writes to Figma.
 - Shows: a proposed update to the Overdue Book frame only.
+- Do: Approve before Agent writes to Figma.
+- Prompt: `Propose Figma updates to https://www.figma.com/design/qLGoC5itCkPFzrUuShEKwJ?node-id=5-100 matching @ledgerly/app/collections/page.tsx. Wait for my approval.`
 
 ## 2. Timing
 
@@ -110,10 +113,10 @@ Every number in this table is an estimate. None of these steps has been timed wi
 |---|---|---|
 | Slides 8 and 11 (steps 1 to 4) | about 6.5 min | about 7 to 9 min |
 | Slide 14 to the open PR (steps 5 to 9) | about 27 to 30 min | about 17 to 21 min |
-| Whole demo to the open PR (steps 1 to 9) | about 34 to 37 min | about 26 min |
+| Whole demo to the open PR (steps 1 to 9) | about 34 to 37 min | about 24 to 30 min |
 | Figma sync (step 10) | 3 to 4 min, before the PR | off by default; about 4 to 6 min after the PR if you run it |
 
-The 26 min figure is steps 1 to 9 only. Switching between the slides and Grok Build is extra and is not inside these step times. Step 10 stays off unless the earlier steps finish at the low end.
+The total is about 24 to 30 min to the open PR. That figure is steps 1 to 9 only. Switching between the slides and Grok Build is extra and is not inside these step times. Step 10 stays off unless the earlier steps finish at the low end.
 
 ## 3. Setup before the session
 
@@ -137,7 +140,6 @@ Run these in rehearsal before the live session.
 4. Confirm the Annotate or Design Mode label, and confirm the Batch edits toggle, in the installed build.
 5. Confirm ledgerly/.cursor/rules/disposable-demo-prs.mdc applies when the workspace root is the repo. If it does not, the draft PR title will not get the [demo-delete-me] prefix.
 6. Confirm the local branch rehearsal/overdue-book-backup exists and that its commit does not contain ledgerly/.cursor/rules/ledgerly-design-system.mdc.
-7. Attach ledgerly/public/images/ccc-frame-backup.png only after that file is an export of the current frame node-id=5-100. Until that export is on the branch, the file is still the old frame.
 
 ## 5. Reset after the session
 
@@ -193,7 +195,6 @@ Unverified until a stopwatch rehearsal:
 - Whether /create-rule honors the full save path when the workspace root is the repo.
 - Whether disposable-demo-prs.mdc applies from that same workspace root.
 - Whether Agent puts the handoff spec in the PR description, including Customer Detail with Nudge and Record Payment.
-- ledgerly/public/images/ccc-frame-backup.png is still the old frame until an export of node-id=5-100 is committed. This file only points the step 3 fallback at that path. Do not use the fallback image before that export lands.
 
 Left for Slide Builder, not this file:
 
