@@ -592,7 +592,7 @@ const TRACKS: Track[] = [
             ]
           },
           {
-            "id": "add-local-plugin",
+            "id": "add-github-plugin",
             "title": "Add the plugin.",
             "blocks": [
               {
@@ -602,8 +602,8 @@ const TRACKS: Track[] = [
               {
                 "kind": "steps",
                 "lines": [
-                  "Go to Customize > Plugins > Add > From Local Repository.",
-                  "Find the plugins/standard-bug-fix file directory and add it."
+                  "Go to Customize > Plugins > Add > From GitHub.",
+                  "Enter https://github.com/xai-org/customer-education-workshops and add the standard-bug-fix plugin."
                 ]
               }
             ]

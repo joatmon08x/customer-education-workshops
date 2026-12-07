@@ -122,4 +122,4 @@ Incomplete on purpose:
 | `.cursor/skills/hand-to-cloud-agent/` | Cloud `/goal`, `/autopilot`, and `/orchestrate` |
 | `.cursor/skills/write-prisma-query/` | Invoice, dispute, and customer lookups against SQLite — not an MCP |
 | `.cursor/mcp.json` | Empty project MCP map. 101 and 201 use Linear (user MCP or `plugins/standard-bug-fix`). |
-| `plugins/standard-bug-fix/` | 201-track disk plugin: `/standard-bug-fix` skill, Linear writeback rule, Linear MCP. |
+| `plugins/standard-bug-fix/` | 201-track plugin, installed from GitHub via the repo-root `.cursor-plugin/marketplace.json`: `/standard-bug-fix` skill, Linear writeback rule, Linear MCP. |

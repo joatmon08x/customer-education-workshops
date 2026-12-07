@@ -251,7 +251,7 @@ describe("runbook catalog", () => {
       "mcp-allowlist",
       "start-issue-agent",
       "ask-linear-bug",
-      "add-local-plugin",
+      "add-github-plugin",
       "check-plugin",
       "standard-bug-fix",
       "open-new-agent",
@@ -362,14 +362,14 @@ describe("runbook catalog", () => {
       "Review the tool calls to the Linear MCP server.",
     );
     expect(beat("ask-linear-bug")?.example).toBe("List the open issues from our issue tracker.");
-    expect(beat("add-local-plugin")?.promptType).toBe("none");
-    expect(beat("add-local-plugin")?.example).toBeUndefined();
-    expect(beat("add-local-plugin")?.title).toBe("Add the plugin.");
-    expect(beat("add-local-plugin")?.say).toBe(
+    expect(beat("add-github-plugin")?.promptType).toBe("none");
+    expect(beat("add-github-plugin")?.example).toBeUndefined();
+    expect(beat("add-github-plugin")?.title).toBe("Add the plugin.");
+    expect(beat("add-github-plugin")?.say).toBe(
       "My teammate on another application let me know that they just created a plugin for standardizing and documenting bug fixes on our issue tracker.",
     );
-    expect(beat("add-local-plugin")?.detail).toBe(
-      "Go to Customize > Plugins > Add > From Local Repository.\nFind the plugins/standard-bug-fix file directory and add it.",
+    expect(beat("add-github-plugin")?.detail).toBe(
+      "Go to Customize > Plugins > Add > From GitHub.\nEnter https://github.com/xai-org/customer-education-workshops and add the standard-bug-fix plugin.",
     );
     expect(beat("check-plugin")?.promptType).toBe("none");
     expect(beat("check-plugin")?.example).toBeUndefined();
