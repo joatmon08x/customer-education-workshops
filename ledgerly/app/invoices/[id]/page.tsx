@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { PaymentHistory } from "@/components/collections/payment-history";
+import { RecordPayment } from "@/components/collections/record-payment";
+import { isOpenDispute, outstandingCents } from "@/lib/collections";
 import { draftCollectionNote } from "@/lib/collection-note";
 import { DEMO_AS_OF } from "@/lib/clock";
 import { getInvoice } from "@/lib/data";
@@ -27,6 +30,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
 
   const daysPastDue =
     invoice.status === "OVERDUE" ? Math.max(0, daysBetween(DEMO_AS_OF, invoice.dueOn)) : 0;
+  const outstanding = outstandingCents(invoice);
   const noteDraft = draftCollectionNote({
     customerName: invoice.customer.name,
     daysPastDue,
@@ -116,6 +120,24 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
               </CardContent>
             </Card>
           ) : null}
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Payments</CardTitle>
+              <CardDescription>Full balance only. Recording a payment marks the invoice paid.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <PaymentHistory payments={invoice.payments} plan={invoice.plan} />
+              {invoice.status === "OVERDUE" && outstanding > 0 ? (
+                <RecordPayment
+                  invoiceId={invoice.id}
+                  invoiceNumber={invoice.number}
+                  amountCents={outstanding}
+                  disputeId={invoice.disputes.find((dispute) => isOpenDispute(dispute.status))?.id ?? null}
+                />
+              ) : null}
+            </CardContent>
+          </Card>
         </div>
       </div>
 
