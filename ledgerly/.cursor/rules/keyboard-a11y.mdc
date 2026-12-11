@@ -1,0 +1,11 @@
+---
+description: Keyboard focus and navigation conventions for Ledgerly UI components.
+globs: components/**/*.tsx
+alwaysApply: false
+---
+
+# Keyboard accessibility in components
+
+- **Never block `Tab` globally.** Do not add a `document` or `window` `keydown` listener that calls `event.preventDefault()` on `Tab`. Rely on natural DOM order so skip links and shell controls are reachable by keyboard.
+- **Return focus on `Escape` only when focus is inside the panel.** When closing a popover, menu, or panel on `Escape`, return focus to the trigger `ref` only if `root.current?.contains(document.activeElement)` is true, so `Escape` never steals focus from unrelated page content.
+- **Avoid duplicate tab stops per table row.** Render one `<Link>` per table row for a given resource URL instead of pairing a text link and an icon link to the same `href`.

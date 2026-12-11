@@ -43,6 +43,11 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # Generates Next route types (LayoutProps and friends) before typecheck.
+      # Without this, tsc runs before `next build` creates .next/types.
+      - name: Generate Next types
+        run: npx next typegen
+
       - name: Typecheck
         run: npx tsc --noEmit
 
