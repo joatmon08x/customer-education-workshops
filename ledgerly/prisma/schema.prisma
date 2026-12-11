@@ -27,6 +27,8 @@ model Customer {
   plan        String
   createdAt   DateTime  @default(now())
   invoices    Invoice[]
+  collectionNotes CollectionNote[]
+  activities  Activity[]
 }
 
 model Invoice {
@@ -48,6 +50,48 @@ model Invoice {
   collectionNote  String?
   lines           InvoiceLine[]
   disputes        Dispute[]
+  payments        Payment[]
+  collectionNotes CollectionNote[]
+  activities      Activity[]
+}
+
+/// Collections v1 (RWL-7/8). Notes are editable by their author for 15 minutes and never deleted.
+model CollectionNote {
+  id         String    @id
+  customerId String
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  invoiceId  String?
+  invoice    Invoice?  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  authorName String
+  body       String
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+/// Collections v1 (RWL-5/6). A payment is recorded only as a full balance against one invoice.
+model Payment {
+  id          String   @id
+  invoiceId   String   @unique
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amountCents Int
+  method      String
+  recordedBy  String
+  recordedAt  DateTime @default(now())
+}
+
+/// Collections v1 activity feed (RWL-5/7/9). type: NOTE_ADDED | NUDGE_SENT | PAYMENT_RECORDED.
+/// status: SENT | FAILED (NUDGE_SENT only).
+model Activity {
+  id         String    @id
+  customerId String
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  invoiceId  String?
+  invoice    Invoice?  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  type       String
+  status     String?
+  actorName  String
+  payload    String?
+  createdAt  DateTime  @default(now())
 }
 
 model InvoiceLine {
