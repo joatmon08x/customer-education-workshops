@@ -60,7 +60,15 @@ const knownProjectPaths = new Set([
 ]);
 const PROTECTED_BRANCHES = new Set(["main", "master"]);
 // Local rehearsal leftovers use these prefixes. A remote delete also requires a recorded session branch.
+// rehearsal/overdue-book-backup is outside this pattern on purpose. PRESERVED_LOCAL_BRANCHES keeps it
+// even when a session event recorded the name.
 const DEMO_BRANCH_PATTERN = /^(cursor|demo)\/[A-Za-z0-9][A-Za-z0-9._/-]*$/;
+const PRESERVED_LOCAL_BRANCHES = new Set(["rehearsal/overdue-book-backup"]);
+// Untracked files the Overdue Book designer demo can leave behind. Missing files are skipped.
+const OVERDUE_BOOK_DEMO_LEFTOVERS = [
+  ".cursor/rules/ledgerly-design-system.mdc",
+  "docs/handoff-overdue-book.md",
+];
 
 type WorktreeInfo = {
   path: string;
@@ -139,6 +147,13 @@ function assertAllowedPath(candidate: string, allowedRoots: string[]) {
     throw new Error(`Refusing to remove path outside the demo allowlist: ${absolute}`);
   }
   return absolute;
+}
+
+function removeOverdueBookLeftovers(report: Report) {
+  for (const relativePath of OVERDUE_BOOK_DEMO_LEFTOVERS) {
+    const path = assertAllowedPath(resolve(root, relativePath), [root]);
+    removePath(path, report);
+  }
 }
 
 function removePath(path: string, report: Report) {
@@ -412,11 +427,20 @@ function resetGit(event: SessionEvent, report: Report) {
   }
   for (const name of recordedNames) deleteLocal.add(name);
   for (const protectedName of PROTECTED_BRANCHES) deleteLocal.delete(protectedName);
+  for (const name of PRESERVED_LOCAL_BRANCHES) {
+    if (deleteLocal.delete(name)) {
+      report.skipped.push(`Preserved rehearsal branch: ${name}`);
+    }
+  }
   if (keepBranch) deleteLocal.delete(branch);
 
   const remoteDeletes: string[] = [];
   for (const recorded of event.branches) {
     if (!recorded.remote) continue;
+    if (PRESERVED_LOCAL_BRANCHES.has(recorded.name)) {
+      report.skipped.push(`Preserved rehearsal branch (remote left in place): ${recorded.name}`);
+      continue;
+    }
     if (isDemoPattern(recorded.name)) remoteDeletes.push(recorded.name);
     else {
       report.manual.push(
@@ -430,6 +454,10 @@ function resetGit(event: SessionEvent, report: Report) {
     if (worktree.prunable) return false;
     if (!worktree.branch || PROTECTED_BRANCHES.has(worktree.branch)) {
       report.manual.push(`Left worktree ${worktree.path} checked out on ${worktree.branch ?? "an unknown branch"}.`);
+      return false;
+    }
+    if (PRESERVED_LOCAL_BRANCHES.has(worktree.branch)) {
+      report.skipped.push(`Preserved rehearsal worktree ${worktree.path} on ${worktree.branch}.`);
       return false;
     }
     if (!isDemoBranch(worktree.branch, recordedNames)) {
@@ -832,6 +860,7 @@ async function reset() {
   }
   resetGit(event, report);
   removeLocalArtifacts(event, report);
+  removeOverdueBookLeftovers(report);
   reseedAndStart(report);
   await cancelWithLinearApi(event, report);
   remainingExternalActions(event, report);
