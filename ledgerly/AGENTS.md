@@ -117,6 +117,7 @@ Incomplete on purpose:
 | `.cursor/skills/present-runbooks/` | Open the native Runbooks canvas with numbered steps for a 101, 201, 301, or 401 walkthrough |
 | `.cursor/skills/choose-cursor-workflow/` | Walk the 101, 201, 301, or 401 track: modes, models, rules, skills, and finishing one task with an agent |
 | `.cursor/skills/stage-linear/` | Reconcile Fieldnote issues on the operator-confirmed Linear project. Public and private teams and projects are both valid. |
+| `.cursor/skills/stage-jira/` | Populate an operator-confirmed Jira Kanban board with the fourteen Fieldnote demo issues (`disable-model-invocation: true`). |
 | `plugins/standard-bug-fix/skills/standard-bug-fix/` | `/standard-bug-fix` — pull one Fieldnote Linear issue and fix only that bug |
 | `.cursor/skills/dispatch-subagents/` | Parallel Task launches |
 | `.cursor/skills/hand-to-cloud-agent/` | Cloud `/goal`, `/autopilot`, and `/orchestrate` |

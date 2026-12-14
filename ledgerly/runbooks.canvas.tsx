@@ -782,6 +782,23 @@ const TRACKS: Track[] = [
         "title": "How do you orchestrate agents?",
         "beats": [
           {
+            "id": "stage-linear",
+            "title": "Stage the Linear team with a project and issues.",
+            "blocks": [
+              {
+                "kind": "steps",
+                "lines": [
+                  "Sign into Linear and open your private team."
+                ]
+              },
+              {
+                "kind": "prompt",
+                "text": "/stage-linear {{ link to private team }}",
+                "label": "Paste in Grok Build"
+              }
+            ]
+          },
+          {
             "id": "optional-cloud-command-center",
             "title": "Plan the command center on a Cloud Agent.",
             "feature": "Cloud Agents",
