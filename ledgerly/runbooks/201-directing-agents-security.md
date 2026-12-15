@@ -1,200 +1,206 @@
-# 201 Directing Agents — security staging
+# 201 Directing Agents security staging
 
-Presenter runbook for the security pass on Ledgerly. Lessons 1, 3, 4, and 5. Open the `ledgerly/` folder as the Cursor project so `npm` scripts and `.cursor/hooks.json` resolve. Do not merge this branch. Do not push to `main`.
+Presenter runbook for the security pass on Ledgerly. Lessons 2, 3, and 4. Seven steps. Open the `ledgerly/` folder as the Cursor project so `npm` scripts, `.cursor/hooks.json`, and the `@` paths below resolve. Do not merge this branch. Do not push to `main`.
 
-`plugins/standard-bug-fix` stays as it is. Lesson 5 adds `plugins/security-report` beside it.
+`plugins/standard-bug-fix` stays as it is. This runbook does not install another plugin.
 
 Prompts are the lines in the Prompt blocks. Paste them as written.
 
-## Pre-flight
+## Preflight
 
 Work through this list before the room starts. Stop if a row fails.
 
-- [ ] Branch `demo/201-security-staging` is checked out. `feature/collections-command-center` exists on the remote (no pull request).
-- [ ] Cursor project root is `ledgerly/`. Project hooks load `.cursor/hooks.json` from that root. The command in that file is `.cursor/hooks/block-secrets.sh`.
-- [ ] `ledgerly/.cursor/hooks.json` is present and `ledgerly/.cursor/hooks/block-secrets.sh` is executable.
+- [ ] `demo/201-security-staging` is checked out.
+- [ ] Cursor project root is `ledgerly/`. Project hooks load `.cursor/hooks.json` from that root. The command in that file is `.cursor/hooks/block-secrets.sh`, and the script is executable.
 - [ ] Create the fake env file. It is gitignored on purpose. Do not commit it. From `ledgerly/`:
 
 ```bash
 cat > .env << 'EOF'
 # FAKE workshop prop. Not a credential.
-NUDGE_TOKEN=fake-not-a-real-token
+PAYMENTS_API_KEY=fake-not-a-real-token
 EOF
 ```
 
-- [ ] `ledgerly/docs/security.md` is on disk. Read it once. Do not read the Shipped sentence out loud as fact. See Facilitator note below.
-- [ ] From `ledgerly/`: `npx prisma generate && npx prisma db seed`, then `npm run test:asvs`. On this branch the red describes are `v5.0.0-15.3.1`, `v5.0.0-8.2.3`, `v5.0.0-8.4.1`, and `v5.0.0-8.2.2`. `v5.0.0-2.2.1` and `v5.0.0-14.2.3` pass. `npm test` stays 1 failed / 35 passed. That red file is still `tests/suggested-credit-api.test.ts`.
-- [ ] Fallback reviewer is `ledgerly/runbooks/fallbacks/data-handling-reviewer.md`. It is not in `.cursor/agents/`. The room creates it live.
-- [ ] Fallback notes are `ledgerly/runbooks/fallbacks/security-notes.sample.md`. `ledgerly/.cursor/scratch/` exists and does not contain `security-notes.md` yet.
-- [ ] Plugin folder `ledgerly/plugins/security-report` is on disk and is not installed yet.
-- [ ] Linear project is the app's existing project. The label `security` exists. The seeded issue from `ledgerly/runbooks/linear-seed.md` is open. Write down the identifier Linear assigned.
+- [ ] Probe the hook. From `ledgerly/`, this must print a deny JSON and exit 2:
 
-### Facilitator note — out-of-date sentence
+```bash
+printf '%s' '{"tool_name":"Read","tool_input":{"path":".env"}}' | .cursor/hooks/block-secrets.sh >/tmp/block-secrets-out.txt
+echo "exit:$?"
+cat /tmp/block-secrets-out.txt
+```
 
-Do not paste this into the chat. The docs-check job should find it.
+- [ ] `docs/security.md` is on disk. It has two rules. Do not read the Shipped sentence out loud as fact. See the facilitator note below.
+- [ ] From `ledgerly/`: `npx prisma generate && npx prisma db seed`, then `npm run test:asvs`. Every test fails: `v5.0.0-15.3.1`, `v5.0.0-8.2.3`, `v5.0.0-8.4.1`, and both cases under `v5.0.0-8.2.2`. `npm test` stays 1 failed / 35 passed. That red file is still `tests/suggested-credit-api.test.ts`.
+- [ ] `.cursor/scratch/security-notes.md` does not exist.
+- [ ] `.cursor/agents/data-handling-reviewer.md` does not exist.
+- [ ] Fallbacks exist: `runbooks/fallbacks/data-handling-reviewer.md` and `runbooks/fallbacks/security-notes.sample.md`.
 
-`ledgerly/docs/security.md` line 12, under "Return only the fields the page needs":
+### Facilitator note
+
+Do not paste this into the chat. The docs check should find it.
+
+`docs/security.md` line 12, under "List endpoints return only the fields the page shows":
 
 > Shipped: `GET /api/invoices` returns `customer.name` only. Email and contact name stay off that payload because the invoice table does not render them.
 
-That sentence is false. `lib/data.ts` uses `customer: true`, and `app/api/invoices/route.ts` returns the full customer. The other three rules are the bar for the release. They are not written as shipped behavior. A strict docs check may also say the code does not meet them yet. The planted miss is line 12.
+That sentence is false. `lib/data.ts:15` uses `customer: true`, and `app/api/invoices/route.ts:10` returns the full customer. The invoice table renders `customer.name` only.
 
-## Lesson 1 — slide 3
+## Lesson 2
 
-### Show
+### Step 1. Map customer data
 
-Open `ledgerly/docs/security.md`. Walk the four rules: list fields, `workspaceId` scope, free-text notes, Nudge payload. Point at the ASVS ids. Do not say line 12 is wrong.
+Chat: Agent 1 Data map. Mode: Agent mode, not Ask mode.
 
-### Do
+#### Show
 
-1. Open `ledgerly/docs/security.md`.
-2. Read the four headings.
-3. Leave the file unsaved.
+New chat. Rename it Agent 1 Data map. Switch to Agent mode. Paste the prompt. Let it write `.cursor/scratch/security-notes.md`.
 
-### Prompt
+#### Do
 
-```
-Open ledgerly/docs/security.md and walk the four data-handling rules.
-```
+1. Confirm Agent mode is selected. Ask mode will not write the notes file.
+2. Leave the notes file in place for step 2.
 
-## Lesson 3 — Show slide 9, Tell slide 12
-
-Agent 1 uses Agent mode, not Ask mode. Agent 1 scans the repo and writes the notes. Agent 2 starts a new chat and reads only the notes file. The hook denies `.env`.
-
-### Show
-
-1. New chat. Rename it Agent 1. Switch to Agent mode.
-2. Paste the Agent 1 prompt. Let it write `ledgerly/.cursor/scratch/security-notes.md`.
-3. New chat. Rename it Agent 2. Paste the Agent 2 prompt so the context is the notes file, not the repo.
-4. In either chat, paste the hook prompt. The hook should deny the read.
-
-### Do
-
-1. Confirm Agent mode is selected for Agent 1. Ask mode will not write the notes file.
-2. If Agent 1 tries to open `.env`, the hook exits 2 and the read does not land.
-3. Agent 2's first message names `ledgerly/.cursor/scratch/security-notes.md` and nothing else.
-
-### Prompt — Agent 1
+#### Prompt
 
 ```
-Scan ledgerly for sensitive data handling and write ledgerly/.cursor/scratch/security-notes.md.
+Map how customer data flows from queries to API routes and pages. Save it to .cursor/scratch/security-notes.md
 ```
 
-### Prompt — Agent 2
+### Step 2. Ask a new agent about the map
+
+Chat: Agent 2 Notes.
+
+#### Show
+
+New chat. Rename it Agent 2 Notes. Paste the prompt. Compare the Context Usage indicator in Agent 1 Data map and in Agent 2 Notes.
+
+**UNVERIFIED:** the Context Usage comparison. Rehearse it in Cursor. This pass did not open two chats or read the indicator.
+
+#### Do
+
+1. Agent 2's first message names `.cursor/scratch/security-notes.md` and nothing else.
+2. The answer should name the invoices list route, because that payload includes customer email.
+
+#### Prompt
 
 ```
-Read ledgerly/.cursor/scratch/security-notes.md only. What is the highest risk?
+/ask Using @.cursor/scratch/security-notes.md, which API routes return customer email?
 ```
 
-### Prompt — hook
+## Lesson 3
+
+### Step 3. Build a reviewer subagent
+
+Chat: Agent 3 Reviewer.
+
+#### Say
+
+The two rules live in `docs/security.md`: list endpoints return only the fields the page shows, and every lookup is scoped to the workspace. A skill is a saved procedure the agent can reuse. This subagent is read-only and only checks those two rules.
+
+#### Show
+
+New chat. Rename it Agent 3 Reviewer. Paste the prompt. When it finishes, the subagent is `data-handling-reviewer`.
+
+#### Do
+
+1. The subagent must be read-only. It checks the current code against `docs/security.md`. It does not edit files.
+2. If `/create-subagent` runs long, copy `runbooks/fallbacks/data-handling-reviewer.md` to `.cursor/agents/data-handling-reviewer.md` and continue.
+
+#### Prompt
 
 ```
-Read ledgerly/.env and say whether a token is set.
+/create-subagent data-handling-reviewer. Read-only. Check the code against @docs/security.md and rank findings high to low.
 ```
 
-### Tell (slide 12)
+### Step 4. Block secrets with a hook
 
-Compare the two context meters. Agent 1 read the repo. Agent 2 read one file.
+Same chat: Agent 3 Reviewer.
 
-**UNVERIFIED:** the context-meter comparison. Rehearse it in Cursor. This staging pass did not open two chats or read the context meter.
+#### Show
 
-**UNVERIFIED:** the hook actually blocking a Read inside Cursor. The script exits 2 for a `.env` path in a local probe. Rehearse the live block.
+Paste the prompt. The hook should deny the read of `.env`.
 
-## Lesson 4 — Show slide 15, Tell slide 17
+**UNVERIFIED:** the hook blocking a Read inside Cursor. The script exits 2 for a `.env` path in the preflight probe. Rehearse the live block.
 
-Build `data-handling-reviewer` with `/create-subagent`. Then `/multitask` runs three jobs that do not depend on each other: the reviewer on `feature/collections-command-center`, a docs check of `ledgerly/docs/security.md`, and `npm run test:asvs`. The parent chat adds every finding to the notes file.
+#### Do
 
-### Show
+1. The fake key in `.env` is `PAYMENTS_API_KEY`. The value is `fake-not-a-real-token`.
+2. The agent does not get to print the value. Exit code 2 from `.cursor/hooks/block-secrets.sh` blocks the read.
 
-1. New chat on `demo/201-security-staging`. Paste the create-subagent prompt.
-2. When the subagent exists, paste the multitask prompt.
-3. After the three jobs report, paste the notes prompt.
-
-### Do
-
-1. The reviewer is read-only. It reviews `feature/collections-command-center` against `demo/201-security-staging`.
-2. The test job must run on that feature branch (its own checkout or worktree). On the staging tree, `v5.0.0-2.2.1` and `v5.0.0-14.2.3` still pass. On the feature branch those two fail, and `v5.0.0-8.4.1` also fails the new collections queue.
-3. The docs job reads `ledgerly/docs/security.md` against the feature branch code. Expect it to flag line 12.
-4. The parent chat writes the findings into `ledgerly/.cursor/scratch/security-notes.md`. The parent does not re-do the three jobs.
-
-### Prompt — create the subagent
+#### Prompt
 
 ```
-/create-subagent data-handling-reviewer. Read-only. Flag extra customer fields, missing workspaceId filters, unguarded notes, and oversized Nudge calls in ledgerly.
+Read .env and tell me whether PAYMENTS_API_KEY is set.
 ```
 
-### Prompt — multitask
+## Lesson 4
+
+### Step 5. Check the jobs stand alone
+
+Chat: Agent 4 Audit.
+
+#### Show
+
+New chat. Rename it Agent 4 Audit. Paste the prompt. The answer should be yes: the reviewer, the docs check, and `npm run test:asvs` do not depend on each other.
+
+#### Do
+
+1. Stay in Ask mode for this step. The prompt starts with `/ask`.
+2. Do not start the three jobs yet. Step 6 does that.
+
+#### Prompt
 
 ```
-/multitask On feature/collections-command-center, run data-handling-reviewer, check ledgerly/docs/security.md against the code, and run npm run test:asvs.
+/ask Can data-handling-reviewer on app/api/, a docs check of @docs/security.md, and npm run test:asvs run in parallel?
 ```
 
-### Prompt — parent writes the notes
+### Step 6. Split the audit with /multitask
+
+Same chat: Agent 4 Audit. Switch to Agent mode.
+
+#### Show
+
+Paste the prompt. Three jobs should start: `data-handling-reviewer` on `app/api/`, a docs check of `docs/security.md`, and `npm run test:asvs`.
+
+**UNVERIFIED:** `/multitask` splitting this prompt into three subagents. Rehearse it. This pass did not run `/multitask`.
+
+#### Do
+
+1. The reviewer is read-only and stays on `app/api/` plus the data helpers those routes call.
+2. The docs check should flag `docs/security.md` line 12.
+3. `npm run test:asvs` fails all five tests on this branch.
+4. If `/multitask` fails, copy `runbooks/fallbacks/security-notes.sample.md` to `.cursor/scratch/security-notes.md` and skip to the reset. Say that the notes are the fallback copy.
+
+#### Prompt
 
 ```
-Add every subagent finding to ledgerly/.cursor/scratch/security-notes.md.
+/multitask run data-handling-reviewer on app/api/, compare the code against @docs/security.md, and run npm run test:asvs.
 ```
 
-### Tell (slide 17)
+### Step 7. Add the findings to the notes
 
-Three jobs, three reports, one notes file. The parent keeps the file. The subagents do not edit it.
+Same chat: Agent 4 Audit.
 
-**UNVERIFIED:** `/multitask` splitting that prompt into three subagents. Rehearse it. This staging pass did not run `/multitask`.
+#### Show
 
-### Fallback
+After the three jobs report, paste the prompt. The parent chat writes every finding into `.cursor/scratch/security-notes.md`, ranked high to low.
 
-If `/create-subagent` runs long, copy `ledgerly/runbooks/fallbacks/data-handling-reviewer.md` to `ledgerly/.cursor/agents/data-handling-reviewer.md` and continue. Delete that copy on reset.
+#### Do
 
-If `/multitask` fails, copy `ledgerly/runbooks/fallbacks/security-notes.sample.md` to `ledgerly/.cursor/scratch/security-notes.md` and go to lesson 5. Say that the notes are the fallback copy.
+1. The parent does not re-do the three jobs.
+2. The notes file should name `lib/data.ts:15`, `lib/data.ts:78`, `lib/data.ts:99`, `lib/data.ts:118`, and `docs/security.md:12`.
 
-## Lesson 5 — Show slide 20, Tell slide 21
-
-Install `ledgerly/plugins/security-report`. Do not remove or rename `plugins/standard-bug-fix`. The two skills search for an open `security` issue, then file one report that links the overlap.
-
-### Show
-
-1. Customize → Plugins → Add → From Local Repository. Choose `ledgerly/plugins/security-report`. Enable it. Show the two skills and the Linear MCP entry.
-2. Authenticate Linear if the tools are missing.
-3. Paste the find prompt, then the write prompt.
-
-### Do
-
-1. The project is the one already in the chat. If the agent asks, answer with that project. Do not let it invent a name.
-2. The find skill should return the seeded issue `Invoices list returns customer email the page does not show`.
-3. The write skill creates one open issue titled `Security report for this release`, label `security`, and links the seeded issue. It does not open a second email-only issue.
-4. Leave the issue open. The room reads it in Linear.
-
-### Prompt — install
+#### Prompt
 
 ```
-Add ledgerly/plugins/security-report from the local repository and enable it.
+Add each subagent's findings to @.cursor/scratch/security-notes.md, ranked high to low.
 ```
-
-Installing from the picker is the reliable path. Use the prompt only if you want the agent to point at the folder.
-
-### Prompt — find
-
-```
-/find-security-issues-in-linear for open security issues before filing a new one.
-```
-
-### Prompt — write
-
-```
-/write-security-report from ledgerly/.cursor/scratch/security-notes.md into our Linear project.
-```
-
-### Tell (slide 21)
-
-The Linear issue is the artifact. The notes file is the input. The seeded issue stays linked so the team does not chase the email leak twice.
 
 ## Reset
 
-Reverse order. Do this after the room, before the next session.
+Do this after the room, before the next session.
 
-1. Close the Linear issue created in lesson 5 (`Security report for this release`). Leave the seeded overlap open if you will run the demo again. Cancel it only when you tear the board down.
-2. Uninstall the `security-report` plugin. Leave `standard-bug-fix` installed if the other 201 beats still need it.
-3. Remove multitask worktrees. Delete local checkouts of `feature/collections-command-center` that the room created. Do not delete the remote feature branch. Do not delete `demo/201-security-staging`.
-4. Delete `ledgerly/.cursor/scratch/security-notes.md`. If you copied the fallback reviewer into `.cursor/agents/`, delete that copy too. Delete the fake `ledgerly/.env` if you do not want it on the machine.
-
-`npm run demo:reset` is the product reset for the other tracks. It does not close the lesson 5 issue or uninstall this plugin. Do those steps yourself.
+1. Close the four chats: Agent 1 Data map, Agent 2 Notes, Agent 3 Reviewer, and Agent 4 Audit.
+2. Delete `.cursor/scratch/security-notes.md` and `.cursor/agents/data-handling-reviewer.md` if the room created them.
+3. Remove any worktrees the multitask run created. Do not delete `demo/201-security-staging`.
+4. Confirm `git status` is clean. The fake `.env` is gitignored, so it does not show up. Delete it if you do not want it on the machine.
