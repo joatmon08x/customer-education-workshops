@@ -6,7 +6,8 @@ export default defineConfig({
     environment: "node",
     include: ["tests/**/*.test.ts"],
     // WCAG checks run on their own with `npm run test:a11y`.
-    exclude: [...configDefaults.exclude, "tests/a11y/**"],
+    // ASVS data-handling checks run on their own with `npm run test:asvs`.
+    exclude: [...configDefaults.exclude, "tests/a11y/**", "tests/asvs/**"],
   },
   resolve: {
     alias: {

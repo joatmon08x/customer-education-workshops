@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:a11y": "vitest run --config vitest.a11y.config.ts",
+    "test:asvs": "vitest run --config vitest.asvs.config.ts",
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
     "db:reset": "prisma db push --force-reset && prisma db seed",

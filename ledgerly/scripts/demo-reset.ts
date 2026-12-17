@@ -57,6 +57,8 @@ const knownProjectPaths = new Set([
   ".cursor/rules/suggested-credit-api-v2.mdc",
   ".cursor/skills/create-api",
   ".cursor/agents/accessibility-manual-reviewer.md",
+  ".cursor/agents/data-handling-reviewer.md",
+  ".cursor/scratch/security-notes.md",
 ]);
 const PROTECTED_BRANCHES = new Set(["main", "master"]);
 // Local rehearsal leftovers use these prefixes. A remote delete also requires a recorded session branch.
@@ -75,6 +77,7 @@ function projectArtifactRoots() {
     resolve(root, ".cursor/rules"),
     resolve(root, ".cursor/skills"),
     resolve(root, ".cursor/agents"),
+    resolve(root, ".cursor/scratch"),
   ];
 }
 

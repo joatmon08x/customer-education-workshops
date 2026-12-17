@@ -18,7 +18,7 @@ npm run demo:reset -- --dry-run
 ## What the script does
 
 - Restores tracked files with `git reset --hard HEAD` and switches to `main` (`git checkout main` equivalent). It restores `app/invoices/page.tsx` and `app/disputes/page.tsx` along with every other tracked change.
-- Removes recorded demo rules, skills, and Canvas files, plus the known paths `.cursor/rules/suggested-credit-api-v2.mdc`, `.cursor/skills/create-api`, and `.cursor/agents/accessibility-manual-reviewer.md`. It does not run `git clean`. Untracked files outside that allowlist stay.
+- Removes recorded demo rules, skills, and Canvas files, plus the known paths `.cursor/rules/suggested-credit-api-v2.mdc`, `.cursor/skills/create-api`, `.cursor/agents/accessibility-manual-reviewer.md`, `.cursor/agents/data-handling-reviewer.md`, and `.cursor/scratch/security-notes.md`. It does not run `git clean`. Untracked files outside that allowlist (including a fake `.env` workshop prop) stay.
 - Deletes local demo branches with `git branch -D`. A demo branch is a branch recorded in the session file, or any local branch named `cursor/*` or `demo/*`. It never deletes `main` or `master`, and it never deletes any other non-demo branch.
 - Deletes a remote with `git push origin --delete` only when the session recorded that branch with `--remote` and the name matches `cursor/*` or `demo/*`.
 - Removes linked worktrees whose branch is a demo branch, then runs `git worktree prune`. Removal unlocks a locked worktree and runs `git worktree remove --force`, so uncommitted changes and untracked files in that directory are discarded. A lock does not keep the directory. Unpushed commits can remain in the primary reflog until it expires. Worktrees on non-demo branches stay.

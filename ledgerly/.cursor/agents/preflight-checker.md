@@ -81,6 +81,7 @@ Do not require `plugins/standard-bug-fix` on 101. List it under **Skipped**.
 | Resolve-dispute plan | required for parallelize section | `.cursor/plans/resolve-dispute.md` exists |
 | `dispatch-subagents` skill | required | `.cursor/skills/dispatch-subagents/SKILL.md` exists |
 | `ledgerly-reviewer` agent | required | `.cursor/agents/ledgerly-reviewer.md` exists |
+| `block-secrets` hook & `.env` prop | required for security hook beat | Confirm the Cursor project root is `ledgerly/` (so `.cursor/hooks.json` loads) and run `scripts/stage-block-secrets.sh --probe-only`; passes when `.env` exists and the hook probe prints `exit:2`. Do **not** write `.env` during preflight; remediation is `./scripts/stage-block-secrets.sh` |
 | Figma MCP | not required | omit from 201 required list; list under **Skipped** |
 
 Team confirmation rules match `stage-linear`: never assume which team; listing candidates is enough for preflight. Staging is out of scope.

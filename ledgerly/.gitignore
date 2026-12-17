@@ -51,6 +51,10 @@ next-env.d.ts
 /agent-tools
 .cursor/demo-session-events.json
 
+# Lesson 3 writes this live. The folder stays; the notes do not.
+.cursor/scratch/*
+!.cursor/scratch/.gitkeep
+
 # facilitator screen recordings — artifact only, never git
 *.mp4
 *.webm
