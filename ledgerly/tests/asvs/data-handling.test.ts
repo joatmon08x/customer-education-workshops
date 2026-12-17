@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { GET as getDisputeRoute } from "@/app/api/disputes/[id]/route";
+import { GET as listDisputes } from "@/app/api/disputes/route";
 import { GET as getInvoiceRoute } from "@/app/api/invoices/[id]/route";
 import { GET as listInvoices } from "@/app/api/invoices/route";
 import * as dataApi from "@/lib/data";
@@ -59,7 +60,7 @@ describe("v5.0.0-8.2.3", () => {
 });
 
 describe("v5.0.0-8.4.1", () => {
-  it("does not list another workspace from getInvoices or GET /api/invoices", async () => {
+  it("does not list another workspace from invoice or dispute list queries", async () => {
     const invoices = await dataApi.getInvoices();
     expect(invoices.some((invoice) => invoice.workspaceId !== "ws_fieldnote")).toBe(false);
     expect(invoices.some((invoice) => invoice.id === SECOND_WORKSPACE.invoiceId)).toBe(false);
@@ -67,6 +68,16 @@ describe("v5.0.0-8.4.1", () => {
     const response = await listInvoices(new Request("http://localhost/api/invoices"));
     const body = (await response.json()) as { invoices: InvoicePayload[] };
     expect(body.invoices.some((invoice) => invoice.id === SECOND_WORKSPACE.invoiceId)).toBe(false);
+
+    const disputes = await dataApi.getDisputes();
+    expect(disputes.some((dispute) => dispute.workspaceId !== "ws_fieldnote")).toBe(false);
+    expect(disputes.some((dispute) => dispute.id === SECOND_WORKSPACE.disputeId)).toBe(false);
+
+    const disputeResponse = await listDisputes(new Request("http://localhost/api/disputes"));
+    const disputeBody = (await disputeResponse.json()) as { disputes: Array<{ id: string }> };
+    expect(disputeBody.disputes.some((dispute) => dispute.id === SECOND_WORKSPACE.disputeId)).toBe(
+      false,
+    );
   });
 });
 

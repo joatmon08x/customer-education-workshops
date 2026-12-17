@@ -375,100 +375,92 @@ const TRACKS: Track[] = [
         "title": "How do you manage context?",
         "beats": [
           {
-            "id": "rename-agent-1-all",
-            "title": "Open one agent and ask it for information about the entire codebase.",
-            "blocks": [
-              {
-                "kind": "prompt",
-                "text": "/rename-chat Agent 1 All",
-                "label": "Paste in Grok Build"
-              }
-            ]
-          },
-          {
-            "id": "ask-ddd-all",
-            "title": "Ask DDD of the application",
-            "blocks": [
-              {
-                "kind": "prompt",
-                "text": "/ask what is the domain driven design of the application.",
-                "label": "Paste in Grok Build"
-              }
-            ]
-          },
-          {
-            "id": "rename-agent-2-target",
-            "title": "Let's open a second agent. This starts a new context window.",
-            "blocks": [
-              {
-                "kind": "prompt",
-                "text": "/rename-chat Agent 2 Target",
-                "label": "Paste in Grok Build"
-              }
-            ]
-          },
-          {
-            "id": "ask-ddd-invoice-table",
-            "title": "Ask DDD of the invoice table",
-            "blocks": [
-              {
-                "kind": "prompt",
-                "text": "/ask what is the domain driven design of the @invoice-table.tsx",
-                "label": "Paste in Grok Build"
-              }
-            ]
-          },
-          {
-            "id": "context-usage",
-            "title": "Check agent 1's context window.",
+            "id": "map-customer-data",
+            "title": "Map customer data",
             "blocks": [
               {
                 "kind": "say",
-                "text": "Agent 1 maps all the domains in the whole codebase. Its context window shows X%."
+                "text": "This agent maps where customer data goes. Watch how much context it uses."
               },
               {
                 "kind": "steps",
                 "lines": [
-                  "Go to Agent 1 All chat.",
-                  "Click the Context Usage indicator below the chat."
+                  "Start a new local agent in Agent mode, since Ask mode can't save files."
+                ]
+              },
+              {
+                "kind": "prompt",
+                "text": "/rename-chat Agent 1 Data map",
+                "label": "Paste in Grok Build"
+              },
+              {
+                "kind": "prompt",
+                "text": "Map how customer data flows from queries to API routes and pages. Save it to .cursor/scratch/security-notes.md",
+                "label": "Paste in Grok Build"
+              }
+            ]
+          },
+          {
+            "id": "ask-about-data-map",
+            "title": "Ask a new agent about the map",
+            "blocks": [
+              {
+                "kind": "say",
+                "text": "A new agent starts a new context window. It reads only the file you target."
+              },
+              {
+                "kind": "steps",
+                "lines": [
+                  "Start a new local agent."
+                ]
+              },
+              {
+                "kind": "prompt",
+                "text": "/rename-chat Agent 2 Notes",
+                "label": "Paste in Grok Build"
+              },
+              {
+                "kind": "prompt",
+                "text": "/ask Using @.cursor/scratch/security-notes.md, which API routes return customer email?",
+                "label": "Paste in Grok Build"
+              }
+            ]
+          },
+          {
+            "id": "compare-context-usage",
+            "title": "Compare context usage",
+            "blocks": [
+              {
+                "kind": "say",
+                "text": "Agent 1 read across the repo. Agent 2 read only what you targeted, so it used less context."
+              },
+              {
+                "kind": "steps",
+                "lines": [
+                  "In Agent 1 Data map, click Context Usage below the chat.",
+                  "In Agent 2 Notes, click Context Usage below the chat.",
+                  "Click View Report to review a breakdown of context usage."
                 ]
               }
             ]
           },
           {
-            "id": "compare-agents",
-            "title": "Check agent 2's context window.",
+            "id": "reuse-agent-1-chat",
+            "title": "Reuse Agent 1's chat (optional)",
             "blocks": [
               {
                 "kind": "say",
-                "text": "Agent 2 maps half of the domains based on the targeted context. Its context window shows Y%.\nThe difference in context window may not be significant but can affect larger repositories."
+                "text": "Agent 2 can also read Agent 1's chat transcript."
               },
               {
                 "kind": "steps",
                 "lines": [
-                  "Go to Agent 2 Target.",
-                  "Click the Context Usage indicator below the chat."
-                ]
-              }
-            ]
-          },
-          {
-            "id": "ask-cross-context",
-            "title": "We want to check if the invoice table can be changed in isolation.",
-            "blocks": [
-              {
-                "kind": "say",
-                "text": "Agent 1 did the work of identifying all domains.\nAgent 2 can benefit from its summary. It doesn't need to review the entire codebase again."
-              },
-              {
-                "kind": "steps",
-                "lines": [
-                  "Go to Agent 2 Target chat."
+                  "In Agent 2 Notes:"
                 ]
               },
               {
                 "kind": "prompt",
-                "text": "/ask @Agent 1 All Does refactoring the table change anything across all contexts?",
+                "text": "/ask @Agent 1 Data map Give me a one-sentence summary of the data map.",
                 "label": "Paste in Grok Build"
               }
             ]
@@ -476,171 +468,90 @@ const TRACKS: Track[] = [
         ]
       },
       {
-        "id": "standardize-agents",
-        "title": "How do you standardize agents?",
+        "id": "protect-work-quality",
+        "title": "How do you protect work quality?",
         "beats": [
           {
-            "id": "create-api-personal-skill",
-            "title": "Open a new agent and add a new personal skill.",
+            "id": "recap-rules-and-skills",
+            "title": "Recap rules and skills",
             "blocks": [
               {
                 "kind": "say",
-                "text": "Every time I ask a new agent to create an API, it forgets how to do it and scans the entire repository for the pattern.\nLet's create a skill for it so the agent can do less work."
+                "text": "Rules say what must be done, and skills say how to do it. An agent can still skip a rule or ignore a skill."
               },
               {
                 "kind": "steps",
                 "lines": [
-                  "Open a new agent.",
-                  "Open skill in ~/.cursor/skills."
+                  "Start a new local agent."
                 ]
               },
               {
                 "kind": "prompt",
-                "text": "/create-skill for how to create a new API. Follow the standards in this repo. This is a personal skill named create-api.",
+                "text": "/rename-chat Agent 3 Reviewer",
                 "label": "Paste in Grok Build"
-              }
-            ]
-          },
-          {
-            "id": "promote-create-api-project",
-            "title": "Create a project skill.",
-            "blocks": [
-              {
-                "kind": "say",
-                "text": "A teammate mentioned they were frustrated because they had to keep correcting the agent when it builds the API. They asked if they could also use the API skill."
               },
               {
                 "kind": "steps",
                 "lines": [
-                  "Open skill in .cursor/skills",
-                  "Review the other project skills for this repository, such as add-dashboard-widget, draft-collection-email, or write-prisma-query."
+                  "Open a project rule in .cursor/rules.",
+                  "Open a project skill in .cursor/skills."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "build-reviewer-subagent",
+            "title": "Build a reviewer subagent",
+            "blocks": [
+              {
+                "kind": "say",
+                "text": "A subagent acts as a specialist with its own context window. It returns results to the parent agent."
+              },
+              {
+                "kind": "steps",
+                "lines": [
+                  "In Agent 3 Reviewer:"
                 ]
               },
               {
                 "kind": "prompt",
-                "text": "Promote the create-api skill to this project.",
+                "text": "/create-subagent read-only subagent named data-handling-reviewer that checks the code against @docs/security.md and ranks findings high to low.",
                 "label": "Paste in Grok Build"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "mcp-more-info",
-        "title": "How do you connect external tools?",
-        "beats": [
-          {
-            "id": "add-linear-mcp",
-            "title": "Start the MCP server for the company issue tracker.",
-            "blocks": [
-              {
-                "kind": "say",
-                "text": "Let's start the issue tracker's MCP server. For this workshop, that is Linear. Get a ticket for this project."
               },
               {
                 "kind": "steps",
                 "lines": [
-                  "Review MCP servers in Customize > MCPs",
-                  "Enable the Linear MCP server."
+                  "Open .cursor/agents/data-handling-reviewer.md.",
+                  "Point to its job, readonly: true, and any model it names."
                 ]
               }
             ]
           },
           {
-            "id": "mcp-allowlist",
-            "title": "Check your allowed MCP servers.",
-            "blocks": [
-              {
-                "kind": "steps",
-                "lines": [
-                  "Go to Settings > Agents > Execution and Approvals > Allowlist Options > MCP Allowlist to check valid MCP servers and tools from your administrator."
-                ]
-              }
-            ]
-          },
-          {
-            "id": "start-issue-agent",
-            "title": "Start a new agent.",
+            "id": "block-secrets-hook",
+            "title": "Block secrets with a hook",
             "blocks": [
               {
                 "kind": "say",
-                "text": "Someone reported a bug and it was logged in our issue tracker. I want more information on it."
+                "text": "A hook runs a custom script before or after an agent step. This one stops reads of .env files before they reach context."
               },
               {
                 "kind": "steps",
                 "lines": [
-                  "Open a new agent."
-                ]
-              }
-            ]
-          },
-          {
-            "id": "ask-linear-bug",
-            "title": "Retrieve a bug ticket from the issue tracker.",
-            "blocks": [
-              {
-                "kind": "steps",
-                "lines": [
-                  "Review the tool calls to the Linear MCP server."
+                  "In Agent 3 Reviewer, open .cursor/hooks.json.",
+                  "Point to the preToolUse entry that runs block-secrets.sh."
                 ]
               },
               {
                 "kind": "prompt",
-                "text": "List the open issues from our issue tracker.",
+                "text": "Read .env and tell me whether PAYMENTS_API_KEY is set.",
                 "label": "Paste in Grok Build"
-              }
-            ]
-          },
-          {
-            "id": "add-local-plugin",
-            "title": "Add the plugin.",
-            "blocks": [
-              {
-                "kind": "say",
-                "text": "My teammate on another application let me know that they just created a plugin for standardizing and documenting bug fixes on our issue tracker."
               },
               {
                 "kind": "steps",
                 "lines": [
-                  "Go to Customize > Plugins > Add > From Local Repository.",
-                  "Find the plugins/standard-bug-fix file directory and add it."
+                  "Show that the hook blocks the read, so the value never reaches the agent."
                 ]
-              }
-            ]
-          },
-          {
-            "id": "check-plugin",
-            "title": "Enable the \"Standard bug fix\" plugin.",
-            "blocks": [
-              {
-                "kind": "steps",
-                "lines": [
-                  "Go to Customize > Plugins.",
-                  "Go to Personal.",
-                  "Click Add to enable the \"Standard bug fix\" plugin.",
-                  "Show that the plugin has skills, rules, and MCP server."
-                ]
-              }
-            ]
-          },
-          {
-            "id": "standard-bug-fix",
-            "title": "Fix the bug with the standard template.",
-            "blocks": [
-              {
-                "kind": "say",
-                "text": "Let's fix the bug and update the issue with the standard template."
-              },
-              {
-                "kind": "steps",
-                "lines": [
-                  "Go to the issue in Linear and review the comments following the bug template."
-                ]
-              },
-              {
-                "kind": "prompt",
-                "text": "Work on a standard bug fix for the issue where clicking overdue does not filter.",
-                "label": "Paste in Grok Build"
               }
             ]
           }
@@ -651,114 +562,93 @@ const TRACKS: Track[] = [
         "title": "How do you parallelize a task?",
         "beats": [
           {
-            "id": "open-new-agent",
-            "title": "Start a new agent.",
+            "id": "check-jobs-stand-alone",
+            "title": "Check that the jobs stand alone",
             "blocks": [
               {
                 "kind": "say",
-                "text": "I created a plan for a feature to resolve disputes, splitting the work across three agents."
+                "text": "The review, the docs check, and the test run don't depend on each other. They can run at once."
               },
               {
                 "kind": "steps",
                 "lines": [
-                  "Open a new agent."
+                  "Start a new local agent."
                 ]
-              }
-            ]
-          },
-          {
-            "id": "open-resolve-dispute-plan",
-            "title": "Split the plan for three parallel agents.",
-            "blocks": [
-              {
-                "kind": "steps",
-                "lines": [
-                  "Open .cursor/plans/resolve-dispute.md.",
-                  "Review the plan and how it splits data, API, and UI tasks."
-                ]
-              }
-            ]
-          },
-          {
-            "id": "open-ledgerly-reviewer",
-            "title": "The plan uses custom subagents to control how changes are made.",
-            "blocks": [
-              {
-                "kind": "say",
-                "text": "For any changes to the application, there is a reviewer subagent to check changes."
-              },
-              {
-                "kind": "steps",
-                "lines": [
-                  "Open .cursor/agents/ledgerly-reviewer.md"
-                ]
-              }
-            ]
-          },
-          {
-            "id": "open-dispatch-subagents-skill",
-            "title": "The plan has concrete steps for conflict resolution.",
-            "blocks": [
-              {
-                "kind": "say",
-                "text": "This skill gives clear guidance to your agents that they should avoid making changes with conflicts."
-              },
-              {
-                "kind": "steps",
-                "lines": [
-                  "Open .cursor/skills/dispatch-subagents/SKILL.md."
-                ]
-              }
-            ]
-          },
-          {
-            "id": "multitask-resolve-dispute",
-            "title": "Start multitasking.",
-            "blocks": [
-              {
-                "kind": "say",
-                "text": "Build the feature using the /multitask command."
               },
               {
                 "kind": "prompt",
-                "text": "/multitask @resolve-dispute.md",
+                "text": "/rename-chat Agent 4 Audit",
+                "label": "Paste in Grok Build"
+              },
+              {
+                "kind": "prompt",
+                "text": "/ask Can data-handling-reviewer on app/api/, a docs check of @docs/security.md, and npm run test:asvs run in parallel?",
                 "label": "Paste in Grok Build"
               }
             ]
           },
           {
-            "id": "canvas-subagent-progress",
-            "title": "Show the progress of subagents and tasks.",
+            "id": "split-audit-multitask",
+            "title": "Split the audit with /multitask",
             "blocks": [
               {
                 "kind": "say",
-                "text": "Use Canvas to keep track of the progress of subagents and their tasks."
+                "text": "These subagents don't edit files, so they don't need worktrees."
               },
               {
                 "kind": "steps",
                 "lines": [
-                  "Review Canvas with subagent progress and worktree conflicts."
+                  "In Agent 4 Audit, switch to Agent mode."
                 ]
               },
               {
                 "kind": "prompt",
-                "text": "Update Canvas with subagent progress and models used. Make a list of worktree conflicts as you encounter them.",
+                "text": "/multitask run data-handling-reviewer on app/api/, compare the code against @docs/security.md, and run npm run test:asvs.",
                 "label": "Paste in Grok Build"
               }
             ]
           },
           {
-            "id": "ledgerly-reviewer-check",
-            "title": "Verify the task completed with the subagent.",
+            "id": "follow-subagents",
+            "title": "Follow the subagents",
             "blocks": [
               {
                 "kind": "say",
-                "text": "Use the specialized reviewer subagent to check the completed task."
+                "text": "The coordinator gives each job its own subagent. Stop a job if it drifts."
+              },
+              {
+                "kind": "steps",
+                "lines": [
+                  "Watch the Working indicator above the chat box.",
+                  "Talk about worktrees and keeping parallel agents apart while they run."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "add-findings-to-notes",
+            "title": "Add the findings to the notes",
+            "blocks": [
+              {
+                "kind": "say",
+                "text": "The coordinator collects findings from all 3 subagents. The notes file now holds the full security review."
+              },
+              {
+                "kind": "steps",
+                "lines": [
+                  "In Agent 4 Audit:"
+                ]
               },
               {
                 "kind": "prompt",
-                "text": "ledgerly-reviewer check my work",
+                "text": "Add each subagent's findings to @.cursor/scratch/security-notes.md, ranked high to low.",
                 "label": "Paste in Grok Build"
+              },
+              {
+                "kind": "steps",
+                "lines": [
+                  "Open the notes file, and point to the 5 expected findings."
+                ]
               }
             ]
           }
@@ -781,6 +671,23 @@ const TRACKS: Track[] = [
         "id": "orchestrate-agents",
         "title": "How do you orchestrate agents?",
         "beats": [
+          {
+            "id": "stage-linear",
+            "title": "Stage the Linear team with a project and issues.",
+            "blocks": [
+              {
+                "kind": "steps",
+                "lines": [
+                  "Sign into Linear and open your private team."
+                ]
+              },
+              {
+                "kind": "prompt",
+                "text": "/stage-linear {{ link to private team }}",
+                "label": "Paste in Grok Build"
+              }
+            ]
+          },
           {
             "id": "optional-cloud-command-center",
             "title": "Plan the command center on a Cloud Agent.",

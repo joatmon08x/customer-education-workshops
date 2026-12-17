@@ -5,7 +5,7 @@
 
 input=$(cat || true)
 printf '%s' "$input" | python3 -c '
-import json, os, sys
+import json, os, re, sys
 
 raw = sys.stdin.read().strip()
 if not raw:
@@ -24,7 +24,7 @@ if isinstance(tool_input, str):
 if not isinstance(tool_input, dict):
     sys.exit(0)
 
-PATH_KEYS = {"path", "file_path", "target_file", "file", "target_directory"}
+PATH_KEYS = {"path", "file_path", "target_file", "file", "target_directory", "glob"}
 COMMAND_KEYS = {"command", "cmd"}
 
 paths = []
@@ -45,13 +45,17 @@ def walk(value):
 
 walk(tool_input)
 
+TOKEN_SPLIT_RE = re.compile(r"[\s\"'\''`,;()\[\]{}<>=|&]+")
+
 def basename_is_secret(name):
     lower = name.lower()
     if lower == ".env.example":
         return False
-    if lower == ".env" or (lower.startswith(".env.") and lower != ".env.example"):
+    if lower == ".env":
         return True
-    if lower.endswith(".pem") or lower.endswith(".key"):
+    if lower.startswith(".env.") or lower.startswith(".env*") or lower.startswith(".env?"):
+        return True
+    if (lower.endswith(".pem") or lower.endswith(".key")) and len(lower) > 4:
         return True
     return False
 
@@ -59,10 +63,8 @@ def text_mentions_secret(text):
     normalized = text.replace("\\", "/")
     if basename_is_secret(os.path.basename(normalized.rstrip("/"))):
         return True
-    for token in normalized.replace("\n", " ").split():
-        quote = chr(39)
-        cleaned = token.strip(quote + "\"`,;()[]{}<>")
-        if cleaned and basename_is_secret(os.path.basename(cleaned.rstrip("/"))):
+    for token in TOKEN_SPLIT_RE.split(normalized):
+        if token and basename_is_secret(os.path.basename(token.rstrip("/"))):
             return True
     return False
 

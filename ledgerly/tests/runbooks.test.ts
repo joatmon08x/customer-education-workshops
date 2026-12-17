@@ -226,41 +226,27 @@ describe("runbook catalog", () => {
 
     expect(RUNBOOK_SECTIONS_201.map((section) => section.title)).toEqual([
       "How do you manage context?",
-      "How do you standardize agents?",
-      "How do you connect external tools?",
+      "How do you protect work quality?",
       "How do you parallelize a task?",
     ]);
     expect(RUNBOOK_SECTIONS_201.map((section) => section.id)).toEqual([
       "target-context",
-      "standardize-agents",
-      "mcp-more-info",
+      "protect-work-quality",
       "parallelize-task",
     ]);
 
     expect(beats201.map((beat) => beat.id)).toEqual([
-      "rename-agent-1-all",
-      "ask-ddd-all",
-      "rename-agent-2-target",
-      "ask-ddd-invoice-table",
-      "context-usage",
-      "compare-agents",
-      "ask-cross-context",
-      "create-api-personal-skill",
-      "promote-create-api-project",
-      "add-linear-mcp",
-      "mcp-allowlist",
-      "start-issue-agent",
-      "ask-linear-bug",
-      "add-local-plugin",
-      "check-plugin",
-      "standard-bug-fix",
-      "open-new-agent",
-      "open-resolve-dispute-plan",
-      "open-ledgerly-reviewer",
-      "open-dispatch-subagents-skill",
-      "multitask-resolve-dispute",
-      "canvas-subagent-progress",
-      "ledgerly-reviewer-check",
+      "map-customer-data",
+      "ask-about-data-map",
+      "compare-context-usage",
+      "reuse-agent-1-chat",
+      "recap-rules-and-skills",
+      "build-reviewer-subagent",
+      "block-secrets-hook",
+      "check-jobs-stand-alone",
+      "split-audit-multitask",
+      "follow-subagents",
+      "add-findings-to-notes",
     ]);
     expect(RUNBOOK_SECTIONS_201.flatMap((section) => section.beats.map((entry) => entry.id))).toEqual(
       beats201.map((entry) => entry.id),
@@ -268,206 +254,37 @@ describe("runbook catalog", () => {
 
     const beat = (id: (typeof beats201)[number]["id"]) => beats201.find((entry) => entry.id === id);
 
-    expect(beat("rename-agent-1-all")?.title).toBe(
-      "Open one agent and ask it for information about the entire codebase.",
+    expect(beat("map-customer-data")?.title).toBe("Map customer data");
+    expect(beat("map-customer-data")?.example).toBe("/rename-chat Agent 1 Data map");
+    expect(beat("ask-about-data-map")?.title).toBe("Ask a new agent about the map");
+    expect(beat("ask-about-data-map")?.example).toBe("/rename-chat Agent 2 Notes");
+    expect(beat("compare-context-usage")?.promptType).toBe("none");
+    expect(beat("compare-context-usage")?.example).toBeUndefined();
+    expect(beat("reuse-agent-1-chat")?.example).toBe(
+      "/ask @Agent 1 Data map Give me a one-sentence summary of the data map.",
     );
-    expect(beat("rename-agent-1-all")?.detail).toBe("");
-    expect(beat("rename-agent-1-all")?.example).toBe("/rename-chat Agent 1 All");
-    expect(beat("ask-ddd-all")?.detail).toBe("");
-    expect(beat("ask-ddd-all")?.example).toBe(
-      "/ask what is the domain driven design of the application.",
+    expect(beat("recap-rules-and-skills")?.example).toBe("/rename-chat Agent 3 Reviewer");
+    expect(beat("build-reviewer-subagent")?.example).toBe(
+      "/create-subagent read-only subagent named data-handling-reviewer that checks the code against @docs/security.md and ranks findings high to low.",
     );
-    expect(beat("rename-agent-2-target")?.title).toBe(
-      "Let's open a second agent. This starts a new context window.",
+    expect(beat("block-secrets-hook")?.example).toBe(
+      "Read .env and tell me whether PAYMENTS_API_KEY is set.",
     );
-    expect(beat("rename-agent-2-target")?.detail).toBe("");
-    expect(beat("rename-agent-2-target")?.example).toBe("/rename-chat Agent 2 Target");
-    expect(beat("ask-ddd-invoice-table")?.detail).toBe("");
-    expect(beat("ask-ddd-invoice-table")?.example).toBe(
-      "/ask what is the domain driven design of the @invoice-table.tsx",
+    expect(beat("check-jobs-stand-alone")?.example).toBe("/rename-chat Agent 4 Audit");
+    expect(beat("split-audit-multitask")?.example).toBe(
+      "/multitask run data-handling-reviewer on app/api/, compare the code against @docs/security.md, and run npm run test:asvs.",
     );
-    expect(beat("context-usage")?.promptType).toBe("none");
-    expect(beat("context-usage")?.title).toBe("Check agent 1's context window.");
-    expect(beat("context-usage")?.say).toBe(
-      "Agent 1 maps all the domains in the whole codebase. Its context window shows X%.",
+    expect(beat("follow-subagents")?.promptType).toBe("none");
+    expect(beat("follow-subagents")?.example).toBeUndefined();
+    expect(beat("add-findings-to-notes")?.example).toBe(
+      "Add each subagent's findings to @.cursor/scratch/security-notes.md, ranked high to low.",
     );
-    expect(beat("context-usage")?.detail).toBe(
-      "Go to Agent 1 All chat.\nClick the Context Usage indicator below the chat.",
-    );
-    expect(beat("context-usage")?.example).toBeUndefined();
-    expect(beat("compare-agents")?.promptType).toBe("none");
-    expect(beat("compare-agents")?.example).toBeUndefined();
-    expect(beat("compare-agents")?.title).toBe("Check agent 2's context window.");
-    expect(beat("compare-agents")?.say).toBe(
-      "Agent 2 maps half of the domains based on the targeted context. Its context window shows Y%.\nThe difference in context window may not be significant but can affect larger repositories.",
-    );
-    expect(beat("compare-agents")?.detail).toBe(
-      "Go to Agent 2 Target.\nClick the Context Usage indicator below the chat.",
-    );
-    expect(beat("ask-cross-context")?.title).toBe(
-      "We want to check if the invoice table can be changed in isolation.",
-    );
-    expect(beat("ask-cross-context")?.say).toBe(
-      "Agent 1 did the work of identifying all domains.\nAgent 2 can benefit from its summary. It doesn't need to review the entire codebase again.",
-    );
-    expect(beat("ask-cross-context")?.detail).toBe("Go to Agent 2 Target chat.");
-    expect(beat("ask-cross-context")?.example).toBe(
-      "/ask @Agent 1 All Does refactoring the table change anything across all contexts?",
-    );
-    expect(beat("create-api-personal-skill")?.title).toBe(
-      "Open a new agent and add a new personal skill.",
-    );
-    expect(beat("create-api-personal-skill")?.say).toBe(
-      "Every time I ask a new agent to create an API, it forgets how to do it and scans the entire repository for the pattern.\nLet's create a skill for it so the agent can do less work.",
-    );
-    expect(beat("create-api-personal-skill")?.detail).toBe(
-      "Open a new agent.\nOpen skill in ~/.cursor/skills.",
-    );
-    expect(beat("create-api-personal-skill")?.example).toBe(
-      "/create-skill for how to create a new API. Follow the standards in this repo. This is a personal skill named create-api.",
-    );
-    expect(beat("promote-create-api-project")?.title).toBe("Create a project skill.");
-    expect(beat("promote-create-api-project")?.say).toBe(
-      "A teammate mentioned they were frustrated because they had to keep correcting the agent when it builds the API. They asked if they could also use the API skill.",
-    );
-    expect(beat("promote-create-api-project")?.detail).toBe(
-      "Open skill in .cursor/skills\nReview the other project skills for this repository, such as add-dashboard-widget, draft-collection-email, or write-prisma-query.",
-    );
-    expect(beat("promote-create-api-project")?.example).toBe("Promote the create-api skill to this project.");
-    expect(beat("add-linear-mcp")?.title).toBe(
-      "Start the MCP server for the company issue tracker.",
-    );
-    expect(beat("add-linear-mcp")?.say).toBe(
-      "Let's start the issue tracker's MCP server. For this workshop, that is Linear. Get a ticket for this project.",
-    );
-    expect(beat("add-linear-mcp")?.detail).toBe(
-      "Review MCP servers in Customize > MCPs\nEnable the Linear MCP server.",
-    );
-    expect(beat("add-linear-mcp")?.example).toBeUndefined();
-    expect(beat("mcp-allowlist")?.promptType).toBe("none");
-    expect(beat("mcp-allowlist")?.example).toBeUndefined();
-    expect(beat("mcp-allowlist")?.detail).toBe(
-      "Go to Settings > Agents > Execution and Approvals > Allowlist Options > MCP Allowlist to check valid MCP servers and tools from your administrator.",
-    );
-    expect(beat("mcp-allowlist")?.title).toBe("Check your allowed MCP servers.");
-    expect(beat("start-issue-agent")?.promptType).toBe("none");
-    expect(beat("start-issue-agent")?.title).toBe("Start a new agent.");
-    expect(beat("start-issue-agent")?.say).toBe(
-      "Someone reported a bug and it was logged in our issue tracker. I want more information on it.",
-    );
-    expect(beat("start-issue-agent")?.detail).toBe("Open a new agent.");
-    expect(beat("start-issue-agent")?.example).toBeUndefined();
-    expect(beat("ask-linear-bug")?.title).toBe("Retrieve a bug ticket from the issue tracker.");
-    expect(beat("ask-linear-bug")?.detail).toBe(
-      "Review the tool calls to the Linear MCP server.",
-    );
-    expect(beat("ask-linear-bug")?.example).toBe("List the open issues from our issue tracker.");
-    expect(beat("add-local-plugin")?.promptType).toBe("none");
-    expect(beat("add-local-plugin")?.example).toBeUndefined();
-    expect(beat("add-local-plugin")?.title).toBe("Add the plugin.");
-    expect(beat("add-local-plugin")?.say).toBe(
-      "My teammate on another application let me know that they just created a plugin for standardizing and documenting bug fixes on our issue tracker.",
-    );
-    expect(beat("add-local-plugin")?.detail).toBe(
-      "Go to Customize > Plugins > Add > From Local Repository.\nFind the plugins/standard-bug-fix file directory and add it.",
-    );
-    expect(beat("check-plugin")?.promptType).toBe("none");
-    expect(beat("check-plugin")?.example).toBeUndefined();
-    expect(beat("check-plugin")?.detail).toBe(
-      'Go to Customize > Plugins.\nGo to Personal.\nClick Add to enable the "Standard bug fix" plugin.\nShow that the plugin has skills, rules, and MCP server.',
-    );
-    expect(beat("standard-bug-fix")?.say).toBe(
-      "Let's fix the bug and update the issue with the standard template.",
-    );
-    expect(beat("standard-bug-fix")?.detail).toBe(
-      "Go to the issue in Linear and review the comments following the bug template.",
-    );
-    expect(beat("standard-bug-fix")?.example).toBe(
-      "Work on a standard bug fix for the issue where clicking overdue does not filter.",
-    );
-    expect(beat("check-plugin")?.title).toBe('Enable the "Standard bug fix" plugin.');
-    expect(beat("standard-bug-fix")?.title).toBe("Fix the bug with the standard template.");
-    expect(beat("open-new-agent")?.title).toBe("Start a new agent.");
-    expect(beat("open-new-agent")?.promptType).toBe("none");
-    expect(beat("open-new-agent")?.example).toBeUndefined();
-    expect(beat("open-new-agent")?.say).toBe(
-      "I created a plan for a feature to resolve disputes, splitting the work across three agents.",
-    );
-    expect(beat("open-new-agent")?.detail).toBe("Open a new agent.");
-    expect(beat("open-resolve-dispute-plan")?.promptType).toBe("none");
-    expect(beat("open-resolve-dispute-plan")?.example).toBeUndefined();
-    expect(beat("open-resolve-dispute-plan")?.title).toBe(
-      "Split the plan for three parallel agents.",
-    );
-    expect(beat("open-resolve-dispute-plan")?.detail).toBe(
-      "Open .cursor/plans/resolve-dispute.md.\nReview the plan and how it splits data, API, and UI tasks.",
-    );
-    expect(beat("open-ledgerly-reviewer")?.title).toBe(
-      "The plan uses custom subagents to control how changes are made.",
-    );
-    expect(beat("open-ledgerly-reviewer")?.promptType).toBe("none");
-    expect(beat("open-ledgerly-reviewer")?.example).toBeUndefined();
-    expect(beat("open-ledgerly-reviewer")?.say).toBe(
-      "For any changes to the application, there is a reviewer subagent to check changes.",
-    );
-    expect(beat("open-ledgerly-reviewer")?.detail).toBe(
-      "Open .cursor/agents/ledgerly-reviewer.md",
-    );
-    expect(beat("open-dispatch-subagents-skill")?.title).toBe(
-      "The plan has concrete steps for conflict resolution.",
-    );
-    expect(beat("open-dispatch-subagents-skill")?.promptType).toBe("none");
-    expect(beat("open-dispatch-subagents-skill")?.example).toBeUndefined();
-    expect(beat("open-dispatch-subagents-skill")?.say).toBe(
-      "This skill gives clear guidance to your agents that they should avoid making changes with conflicts.",
-    );
-    expect(beat("open-dispatch-subagents-skill")?.detail).toBe(
-      "Open .cursor/skills/dispatch-subagents/SKILL.md.",
-    );
-    expect(beat("multitask-resolve-dispute")?.title).toBe("Start multitasking.");
-    expect(beat("multitask-resolve-dispute")?.say).toBe(
-      "Build the feature using the /multitask command.",
-    );
-    expect(beat("multitask-resolve-dispute")?.detail).toBe("");
-    expect(beat("canvas-subagent-progress")?.title).toBe(
-      "Show the progress of subagents and tasks.",
-    );
-    expect(beat("ledgerly-reviewer-check")?.title).toBe(
-      "Verify the task completed with the subagent.",
-    );
-    expect(beat("multitask-resolve-dispute")?.example).toBe("/multitask @resolve-dispute.md");
-    expect(beat("canvas-subagent-progress")?.promptType).toBe("adaptable");
-    expect(beat("canvas-subagent-progress")?.say).toBe(
-      "Use Canvas to keep track of the progress of subagents and their tasks.",
-    );
-    expect(beat("canvas-subagent-progress")?.detail).toBe(
-      "Review Canvas with subagent progress and worktree conflicts.",
-    );
-    expect(beat("canvas-subagent-progress")?.example).toBe(
-      "Update Canvas with subagent progress and models used. Make a list of worktree conflicts as you encounter them.",
-    );
-    expect(beat("ledgerly-reviewer-check")?.say).toBe(
-      "Use the specialized reviewer subagent to check the completed task.",
-    );
-    expect(beat("ledgerly-reviewer-check")?.detail).toBe("");
-    expect(beat("ledgerly-reviewer-check")?.example).toBe("ledgerly-reviewer check my work");
 
+    expect(beats201).toHaveLength(11);
     expect(beats201.every((entry) => entry.promptType !== undefined)).toBe(true);
-    expect(beat("rename-agent-1-all")?.promptType).toBe("reusable");
-    expect(beat("ask-ddd-all")?.promptType).toBe("reusable");
-    expect(beat("rename-agent-2-target")?.promptType).toBe("reusable");
-    expect(beat("ask-ddd-invoice-table")?.promptType).toBe("reusable");
-    expect(beat("context-usage")?.promptType).toBe("none");
-    expect(beat("ask-cross-context")?.promptType).toBe("reusable");
-    expect(beat("create-api-personal-skill")?.promptType).toBe("reusable");
-    expect(beat("promote-create-api-project")?.promptType).toBe("reusable");
-    expect(beat("add-linear-mcp")?.promptType).toBe("none");
-    expect(beat("ask-linear-bug")?.promptType).toBe("adaptable");
-    expect(beat("standard-bug-fix")?.promptType).toBe("adaptable");
-    expect(beat("open-new-agent")?.promptType).toBe("none");
-    expect(beat("multitask-resolve-dispute")?.promptType).toBe("reusable");
-    expect(beat("canvas-subagent-progress")?.promptType).toBe("adaptable");
-    expect(beat("ledgerly-reviewer-check")?.promptType).toBe("adaptable");
+    expect(
+      beats201.filter((entry) => entry.promptType === "none").every((entry) => entry.example === undefined),
+    ).toBe(true);
   });
 
   it("keeps the 301 beats intact", () => {
@@ -489,16 +306,23 @@ describe("runbook catalog", () => {
       "scale-review",
       "share-ownership"
     ]);
-    expect(RUNBOOK_SECTIONS_301.map((section) => section.beats.length)).toEqual([11, 12, 5, 7]);
+    expect(RUNBOOK_SECTIONS_301.map((section) => section.beats.length)).toEqual([12, 12, 5, 7]);
     expect(RUNBOOK_SECTIONS_301.flatMap((section) => section.beats.map((entry) => entry.id))).toEqual(
       beats301.map((entry) => entry.id),
     );
     expect(runbookBeatSequence("301")).toBe(
-      "Plan the command center on a Cloud Agent. \u2192 Get the issues for the collections command center from the issue tracker. \u2192 Plan the collections command center in a separate agent. \u2192 Start a keyboard walkthrough for the accessibility audit in a new agent. \u2192 Show the problem by hand. \u2192 Build a subagent to help automate the manual process. \u2192 Start a new agent to audit accessibility. \u2192 Show /multitask for small coordinated jobs. \u2192 Review the subagents. \u2192 Check the output of the subagents. \u2192 Fallback: reference repo issues \u2192 Start a new Project. \u2192 Stage the Project. \u2192 Use Projects to assign tasks to agents. \u2192 Start a new agent. \u2192 Start a plan to fix the walkthrough failures on a separate worktree. \u2192 Review the plan. \u2192 Build the plan. \u2192 Use Cloud Agents to build the plan if you do not have Projects. \u2192 Ask a side question while the coordinator remediates the findings. \u2192 Ask what the first subagent is remediating. \u2192 Consolidate and open a reviewable PR. \u2192 Keep track of the Project. \u2192 Start a new agent. \u2192 Run the change reviewer subagent before you conduct manual review. \u2192 Identify any changes requiring closer inspection. \u2192 Review the high-risk changes. \u2192 Run Bugbot. \u2192 Start a new agent. \u2192 Identify the most reliable fix for each review finding. \u2192 Create an Automation. \u2192 Trigger the PR Automation. \u2192 Return to the collections command center plan. \u2192 Instead, open the command center planning agent from the Cloud Agents list. \u2192 Check other PRs for files and comments that conflict with the next project.",
+      "Stage the Linear team with a project and issues. \u2192 Plan the command center on a Cloud Agent. \u2192 Get the issues for the collections command center from the issue tracker. \u2192 Plan the collections command center in a separate agent. \u2192 Start a keyboard walkthrough for the accessibility audit in a new agent. \u2192 Show the problem by hand. \u2192 Build a subagent to help automate the manual process. \u2192 Start a new agent to audit accessibility. \u2192 Show /multitask for small coordinated jobs. \u2192 Review the subagents. \u2192 Check the output of the subagents. \u2192 Fallback: reference repo issues \u2192 Start a new Project. \u2192 Stage the Project. \u2192 Use Projects to assign tasks to agents. \u2192 Start a new agent. \u2192 Start a plan to fix the walkthrough failures on a separate worktree. \u2192 Review the plan. \u2192 Build the plan. \u2192 Use Cloud Agents to build the plan if you do not have Projects. \u2192 Ask a side question while the coordinator remediates the findings. \u2192 Ask what the first subagent is remediating. \u2192 Consolidate and open a reviewable PR. \u2192 Keep track of the Project. \u2192 Start a new agent. \u2192 Run the change reviewer subagent before you conduct manual review. \u2192 Identify any changes requiring closer inspection. \u2192 Review the high-risk changes. \u2192 Run Bugbot. \u2192 Start a new agent. \u2192 Identify the most reliable fix for each review finding. \u2192 Create an Automation. \u2192 Trigger the PR Automation. \u2192 Return to the collections command center plan. \u2192 Instead, open the command center planning agent from the Cloud Agents list. \u2192 Check other PRs for files and comments that conflict with the next project.",
     );
 
     // Say, Do, and Prompt are copied from the Outline. Optional tags are on optional.feature, not in the prompt.
     expect(beats301.map(({ id, title, promptType, detail, example, optional, say, after }) => ({ id, title, promptType, detail, example, optional, say, after }))).toEqual([
+  {
+    "id": "stage-linear",
+    "title": "Stage the Linear team with a project and issues.",
+    "promptType": "adaptable",
+    "detail": "Sign into Linear and open your private team.",
+    "example": "/stage-linear {{ link to private team }}"
+  },
   {
     "id": "optional-cloud-command-center",
     "title": "Plan the command center on a Cloud Agent.",
@@ -796,7 +620,7 @@ describe("runbook catalog", () => {
   }
 ]);
 
-    expect(beats301).toHaveLength(35);
+    expect(beats301).toHaveLength(36);
     expect(beats301.every((entry) => entry.promptType !== undefined)).toBe(true);
     expect(
       beats301.filter((entry) => entry.promptType === "none").every((entry) => entry.example === undefined),
@@ -1071,7 +895,7 @@ describe("runbook catalog", () => {
     const track301 = trackMarkup("301", "401");
     const track401 = trackMarkup("401");
     expect(track101).toContain('data-beat="ask"');
-    expect(track201).toContain('data-beat="rename-agent-1-all"');
+    expect(track201).toContain('data-beat="map-customer-data"');
     expect(track301).toContain('data-beat="plan-command-center"');
     expect(track401).toContain('data-beat="rewrite-dispute-cap"');
     expect(track401).toContain("What tasks do you delegate?");
@@ -1258,7 +1082,9 @@ describe("runbook catalog", () => {
     expect(canvas).not.toContain("srcDoc");
     expect(canvas).not.toContain("WriteCanvas");
     expect(canvas).toContain("/ask Tell me what this application does in 3 sentences");
-    expect(canvas).toContain("/multitask @resolve-dispute.md");
+    expect(canvas).toContain(
+      "/multitask run data-handling-reviewer on app/api/, compare the code against @docs/security.md, and run npm run test:asvs.",
+    );
     expect(canvas).toContain("/plan the collections command center from its open Linear issues.");
     expect(canvas).toContain("type TrackId = \"101\" | \"201\" | \"301\" | \"401\"");
     expect(canvas).toContain(

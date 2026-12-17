@@ -335,180 +335,129 @@ Use /create-rule, a built-in skill, to create a rule.</p>
       <p class="lede">You will curate what belongs in an agent&#39;s context, encode conventions as project skills, connect a curated set of MCP servers, and split one task across parallel agents.</p>
       <nav class="tabs" aria-label="201 sections">
         <a href="#201-target-context">How do you manage context?</a>
-        <a href="#201-standardize-agents">How do you standardize agents?</a>
-        <a href="#201-mcp-more-info">How do you connect external tools?</a>
+        <a href="#201-protect-work-quality">How do you protect work quality?</a>
         <a href="#201-parallelize-task">How do you parallelize a task?</a>
       </nav>
       <section id="201-target-context">
         <h3>How do you manage context?</h3>
         <div class="beats">
-        <article class="beat" data-beat="rename-agent-1-all">
-          <h4>Open one agent and ask it for information about the entire codebase.</h4>
-          <div class="paste">
-            <div class="paste-head">
-              <span>Paste in Grok Build</span>
-              <button type="button" class="copy">Copy</button>
-            </div>
-            <pre>/rename-chat Agent 1 All</pre>
-          </div>
-        </article>
-        <article class="beat" data-beat="ask-ddd-all">
-          <h4>Ask DDD of the application</h4>
-          <div class="paste">
-            <div class="paste-head">
-              <span>Paste in Grok Build</span>
-              <button type="button" class="copy">Copy</button>
-            </div>
-            <pre>/ask what is the domain driven design of the application.</pre>
-          </div>
-        </article>
-        <article class="beat" data-beat="rename-agent-2-target">
-          <h4>Let&#39;s open a second agent. This starts a new context window.</h4>
-          <div class="paste">
-            <div class="paste-head">
-              <span>Paste in Grok Build</span>
-              <button type="button" class="copy">Copy</button>
-            </div>
-            <pre>/rename-chat Agent 2 Target</pre>
-          </div>
-        </article>
-        <article class="beat" data-beat="ask-ddd-invoice-table">
-          <h4>Ask DDD of the invoice table</h4>
-          <div class="paste">
-            <div class="paste-head">
-              <span>Paste in Grok Build</span>
-              <button type="button" class="copy">Copy</button>
-            </div>
-            <pre>/ask what is the domain driven design of the @invoice-table.tsx</pre>
-          </div>
-        </article>
-        <article class="beat" data-beat="context-usage">
-          <h4>Check agent 1&#39;s context window.</h4>
-          <p class="say">Agent 1 maps all the domains in the whole codebase. Its context window shows X%.</p>
+        <article class="beat" data-beat="map-customer-data">
+          <h4>Map customer data</h4>
+          <p class="say">This agent maps where customer data goes. Watch how much context it uses.</p>
           <div class="do-box">
-            <ol><li>Go to Agent 1 All chat.</li><li>Click the Context Usage indicator below the chat.</li></ol>
-          </div>
-        </article>
-        <article class="beat" data-beat="compare-agents">
-          <h4>Check agent 2&#39;s context window.</h4>
-          <p class="say">Agent 2 maps half of the domains based on the targeted context. Its context window shows Y%.
-The difference in context window may not be significant but can affect larger repositories.</p>
-          <div class="do-box">
-            <ol><li>Go to Agent 2 Target.</li><li>Click the Context Usage indicator below the chat.</li></ol>
-          </div>
-        </article>
-        <article class="beat" data-beat="ask-cross-context">
-          <h4>We want to check if the invoice table can be changed in isolation.</h4>
-          <p class="say">Agent 1 did the work of identifying all domains.
-Agent 2 can benefit from its summary. It doesn&#39;t need to review the entire codebase again.</p>
-          <div class="do-box">
-            <ul><li>Go to Agent 2 Target chat.</li></ul>
+            <ul><li>Start a new local agent in Agent mode, since Ask mode can&#39;t save files.</li></ul>
           </div>
           <div class="paste">
             <div class="paste-head">
               <span>Paste in Grok Build</span>
               <button type="button" class="copy">Copy</button>
             </div>
-            <pre>/ask @Agent 1 All Does refactoring the table change anything across all contexts?</pre>
+            <pre>/rename-chat Agent 1 Data map</pre>
+          </div>
+          <div class="paste">
+            <div class="paste-head">
+              <span>Paste in Grok Build</span>
+              <button type="button" class="copy">Copy</button>
+            </div>
+            <pre>Map how customer data flows from queries to API routes and pages. Save it to .cursor/scratch/security-notes.md</pre>
+          </div>
+        </article>
+        <article class="beat" data-beat="ask-about-data-map">
+          <h4>Ask a new agent about the map</h4>
+          <p class="say">A new agent starts a new context window. It reads only the file you target.</p>
+          <div class="do-box">
+            <ul><li>Start a new local agent.</li></ul>
+          </div>
+          <div class="paste">
+            <div class="paste-head">
+              <span>Paste in Grok Build</span>
+              <button type="button" class="copy">Copy</button>
+            </div>
+            <pre>/rename-chat Agent 2 Notes</pre>
+          </div>
+          <div class="paste">
+            <div class="paste-head">
+              <span>Paste in Grok Build</span>
+              <button type="button" class="copy">Copy</button>
+            </div>
+            <pre>/ask Using @.cursor/scratch/security-notes.md, which API routes return customer email?</pre>
+          </div>
+        </article>
+        <article class="beat" data-beat="compare-context-usage">
+          <h4>Compare context usage</h4>
+          <p class="say">Agent 1 read across the repo. Agent 2 read only what you targeted, so it used less context.</p>
+          <div class="do-box">
+            <ol><li>In Agent 1 Data map, click Context Usage below the chat.</li><li>In Agent 2 Notes, click Context Usage below the chat.</li><li>Click View Report to review a breakdown of context usage.</li></ol>
+          </div>
+        </article>
+        <article class="beat" data-beat="reuse-agent-1-chat">
+          <h4>Reuse Agent 1&#39;s chat (optional)</h4>
+          <p class="say">Agent 2 can also read Agent 1&#39;s chat transcript.</p>
+          <div class="do-box">
+            <ul><li>In Agent 2 Notes:</li></ul>
+          </div>
+          <div class="paste">
+            <div class="paste-head">
+              <span>Paste in Grok Build</span>
+              <button type="button" class="copy">Copy</button>
+            </div>
+            <pre>/ask @Agent 1 Data map Give me a one-sentence summary of the data map.</pre>
           </div>
         </article>
         </div>
       </section>
-      <section id="201-standardize-agents">
-        <h3>How do you standardize agents?</h3>
+      <section id="201-protect-work-quality">
+        <h3>How do you protect work quality?</h3>
         <div class="beats">
-        <article class="beat" data-beat="create-api-personal-skill">
-          <h4>Open a new agent and add a new personal skill.</h4>
-          <p class="say">Every time I ask a new agent to create an API, it forgets how to do it and scans the entire repository for the pattern.
-Let&#39;s create a skill for it so the agent can do less work.</p>
+        <article class="beat" data-beat="recap-rules-and-skills">
+          <h4>Recap rules and skills</h4>
+          <p class="say">Rules say what must be done, and skills say how to do it. An agent can still skip a rule or ignore a skill.</p>
           <div class="do-box">
-            <ol><li>Open a new agent.</li><li>Open skill in ~/.cursor/skills.</li></ol>
+            <ul><li>Start a new local agent.</li></ul>
           </div>
           <div class="paste">
             <div class="paste-head">
               <span>Paste in Grok Build</span>
               <button type="button" class="copy">Copy</button>
             </div>
-            <pre>/create-skill for how to create a new API. Follow the standards in this repo. This is a personal skill named create-api.</pre>
+            <pre>/rename-chat Agent 3 Reviewer</pre>
+          </div>
+          <div class="do-box">
+            <ol><li>Open a project rule in .cursor/rules.</li><li>Open a project skill in .cursor/skills.</li></ol>
           </div>
         </article>
-        <article class="beat" data-beat="promote-create-api-project">
-          <h4>Create a project skill.</h4>
-          <p class="say">A teammate mentioned they were frustrated because they had to keep correcting the agent when it builds the API. They asked if they could also use the API skill.</p>
+        <article class="beat" data-beat="build-reviewer-subagent">
+          <h4>Build a reviewer subagent</h4>
+          <p class="say">A subagent acts as a specialist with its own context window. It returns results to the parent agent.</p>
           <div class="do-box">
-            <ol><li>Open skill in .cursor/skills</li><li>Review the other project skills for this repository, such as add-dashboard-widget, draft-collection-email, or write-prisma-query.</li></ol>
+            <ul><li>In Agent 3 Reviewer:</li></ul>
           </div>
           <div class="paste">
             <div class="paste-head">
               <span>Paste in Grok Build</span>
               <button type="button" class="copy">Copy</button>
             </div>
-            <pre>Promote the create-api skill to this project.</pre>
+            <pre>/create-subagent read-only subagent named data-handling-reviewer that checks the code against @docs/security.md and ranks findings high to low.</pre>
+          </div>
+          <div class="do-box">
+            <ol><li>Open .cursor/agents/data-handling-reviewer.md.</li><li>Point to its job, readonly: true, and any model it names.</li></ol>
           </div>
         </article>
-        </div>
-      </section>
-      <section id="201-mcp-more-info">
-        <h3>How do you connect external tools?</h3>
-        <div class="beats">
-        <article class="beat" data-beat="add-linear-mcp">
-          <h4>Start the MCP server for the company issue tracker.</h4>
-          <p class="say">Let&#39;s start the issue tracker&#39;s MCP server. For this workshop, that is Linear. Get a ticket for this project.</p>
+        <article class="beat" data-beat="block-secrets-hook">
+          <h4>Block secrets with a hook</h4>
+          <p class="say">A hook runs a custom script before or after an agent step. This one stops reads of .env files before they reach context.</p>
           <div class="do-box">
-            <ol><li>Review MCP servers in Customize &gt; MCPs</li><li>Enable the Linear MCP server.</li></ol>
-          </div>
-        </article>
-        <article class="beat" data-beat="mcp-allowlist">
-          <h4>Check your allowed MCP servers.</h4>
-          <div class="do-box">
-            <ul><li>Go to Settings &gt; Agents &gt; Execution and Approvals &gt; Allowlist Options &gt; MCP Allowlist to check valid MCP servers and tools from your administrator.</li></ul>
-          </div>
-        </article>
-        <article class="beat" data-beat="start-issue-agent">
-          <h4>Start a new agent.</h4>
-          <p class="say">Someone reported a bug and it was logged in our issue tracker. I want more information on it.</p>
-          <div class="do-box">
-            <ul><li>Open a new agent.</li></ul>
-          </div>
-        </article>
-        <article class="beat" data-beat="ask-linear-bug">
-          <h4>Retrieve a bug ticket from the issue tracker.</h4>
-          <div class="do-box">
-            <ul><li>Review the tool calls to the Linear MCP server.</li></ul>
+            <ol><li>In Agent 3 Reviewer, open .cursor/hooks.json.</li><li>Point to the preToolUse entry that runs block-secrets.sh.</li></ol>
           </div>
           <div class="paste">
             <div class="paste-head">
               <span>Paste in Grok Build</span>
               <button type="button" class="copy">Copy</button>
             </div>
-            <pre>List the open issues from our issue tracker.</pre>
+            <pre>Read .env and tell me whether PAYMENTS_API_KEY is set.</pre>
           </div>
-        </article>
-        <article class="beat" data-beat="add-local-plugin">
-          <h4>Add the plugin.</h4>
-          <p class="say">My teammate on another application let me know that they just created a plugin for standardizing and documenting bug fixes on our issue tracker.</p>
           <div class="do-box">
-            <ol><li>Go to Customize &gt; Plugins &gt; Add &gt; From Local Repository.</li><li>Find the plugins/standard-bug-fix file directory and add it.</li></ol>
-          </div>
-        </article>
-        <article class="beat" data-beat="check-plugin">
-          <h4>Enable the &quot;Standard bug fix&quot; plugin.</h4>
-          <div class="do-box">
-            <ol><li>Go to Customize &gt; Plugins.</li><li>Go to Personal.</li><li>Click Add to enable the &quot;Standard bug fix&quot; plugin.</li><li>Show that the plugin has skills, rules, and MCP server.</li></ol>
-          </div>
-        </article>
-        <article class="beat" data-beat="standard-bug-fix">
-          <h4>Fix the bug with the standard template.</h4>
-          <p class="say">Let&#39;s fix the bug and update the issue with the standard template.</p>
-          <div class="do-box">
-            <ul><li>Go to the issue in Linear and review the comments following the bug template.</li></ul>
-          </div>
-          <div class="paste">
-            <div class="paste-head">
-              <span>Paste in Grok Build</span>
-              <button type="button" class="copy">Copy</button>
-            </div>
-            <pre>Work on a standard bug fix for the issue where clicking overdue does not filter.</pre>
+            <ul><li>Show that the hook blocks the read, so the value never reaches the agent.</li></ul>
           </div>
         </article>
         </div>
@@ -516,67 +465,63 @@ Let&#39;s create a skill for it so the agent can do less work.</p>
       <section id="201-parallelize-task">
         <h3>How do you parallelize a task?</h3>
         <div class="beats">
-        <article class="beat" data-beat="open-new-agent">
-          <h4>Start a new agent.</h4>
-          <p class="say">I created a plan for a feature to resolve disputes, splitting the work across three agents.</p>
+        <article class="beat" data-beat="check-jobs-stand-alone">
+          <h4>Check that the jobs stand alone</h4>
+          <p class="say">The review, the docs check, and the test run don&#39;t depend on each other. They can run at once.</p>
           <div class="do-box">
-            <ul><li>Open a new agent.</li></ul>
-          </div>
-        </article>
-        <article class="beat" data-beat="open-resolve-dispute-plan">
-          <h4>Split the plan for three parallel agents.</h4>
-          <div class="do-box">
-            <ol><li>Open .cursor/plans/resolve-dispute.md.</li><li>Review the plan and how it splits data, API, and UI tasks.</li></ol>
-          </div>
-        </article>
-        <article class="beat" data-beat="open-ledgerly-reviewer">
-          <h4>The plan uses custom subagents to control how changes are made.</h4>
-          <p class="say">For any changes to the application, there is a reviewer subagent to check changes.</p>
-          <div class="do-box">
-            <ul><li>Open .cursor/agents/ledgerly-reviewer.md</li></ul>
-          </div>
-        </article>
-        <article class="beat" data-beat="open-dispatch-subagents-skill">
-          <h4>The plan has concrete steps for conflict resolution.</h4>
-          <p class="say">This skill gives clear guidance to your agents that they should avoid making changes with conflicts.</p>
-          <div class="do-box">
-            <ul><li>Open .cursor/skills/dispatch-subagents/SKILL.md.</li></ul>
-          </div>
-        </article>
-        <article class="beat" data-beat="multitask-resolve-dispute">
-          <h4>Start multitasking.</h4>
-          <p class="say">Build the feature using the /multitask command.</p>
-          <div class="paste">
-            <div class="paste-head">
-              <span>Paste in Grok Build</span>
-              <button type="button" class="copy">Copy</button>
-            </div>
-            <pre>/multitask @resolve-dispute.md</pre>
-          </div>
-        </article>
-        <article class="beat" data-beat="canvas-subagent-progress">
-          <h4>Show the progress of subagents and tasks.</h4>
-          <p class="say">Use Canvas to keep track of the progress of subagents and their tasks.</p>
-          <div class="do-box">
-            <ul><li>Review Canvas with subagent progress and worktree conflicts.</li></ul>
+            <ul><li>Start a new local agent.</li></ul>
           </div>
           <div class="paste">
             <div class="paste-head">
               <span>Paste in Grok Build</span>
               <button type="button" class="copy">Copy</button>
             </div>
-            <pre>Update Canvas with subagent progress and models used. Make a list of worktree conflicts as you encounter them.</pre>
+            <pre>/rename-chat Agent 4 Audit</pre>
           </div>
-        </article>
-        <article class="beat" data-beat="ledgerly-reviewer-check">
-          <h4>Verify the task completed with the subagent.</h4>
-          <p class="say">Use the specialized reviewer subagent to check the completed task.</p>
           <div class="paste">
             <div class="paste-head">
               <span>Paste in Grok Build</span>
               <button type="button" class="copy">Copy</button>
             </div>
-            <pre>ledgerly-reviewer check my work</pre>
+            <pre>/ask Can data-handling-reviewer on app/api/, a docs check of @docs/security.md, and npm run test:asvs run in parallel?</pre>
+          </div>
+        </article>
+        <article class="beat" data-beat="split-audit-multitask">
+          <h4>Split the audit with /multitask</h4>
+          <p class="say">These subagents don&#39;t edit files, so they don&#39;t need worktrees.</p>
+          <div class="do-box">
+            <ul><li>In Agent 4 Audit, switch to Agent mode.</li></ul>
+          </div>
+          <div class="paste">
+            <div class="paste-head">
+              <span>Paste in Grok Build</span>
+              <button type="button" class="copy">Copy</button>
+            </div>
+            <pre>/multitask run data-handling-reviewer on app/api/, compare the code against @docs/security.md, and run npm run test:asvs.</pre>
+          </div>
+        </article>
+        <article class="beat" data-beat="follow-subagents">
+          <h4>Follow the subagents</h4>
+          <p class="say">The coordinator gives each job its own subagent. Stop a job if it drifts.</p>
+          <div class="do-box">
+            <ol><li>Watch the Working indicator above the chat box.</li><li>Talk about worktrees and keeping parallel agents apart while they run.</li></ol>
+          </div>
+        </article>
+        <article class="beat" data-beat="add-findings-to-notes">
+          <h4>Add the findings to the notes</h4>
+          <p class="say">The coordinator collects findings from all 3 subagents. The notes file now holds the full security review.</p>
+          <div class="do-box">
+            <ul><li>In Agent 4 Audit:</li></ul>
+          </div>
+          <div class="paste">
+            <div class="paste-head">
+              <span>Paste in Grok Build</span>
+              <button type="button" class="copy">Copy</button>
+            </div>
+            <pre>Add each subagent&#39;s findings to @.cursor/scratch/security-notes.md, ranked high to low.</pre>
+          </div>
+          <div class="do-box">
+            <ul><li>Open the notes file, and point to the 5 expected findings.</li></ul>
           </div>
         </article>
         </div>
@@ -614,6 +559,19 @@ Let&#39;s create a skill for it so the agent can do less work.</p>
       <section id="301-orchestrate-agents">
         <h3>How do you orchestrate agents?</h3>
         <div class="beats">
+        <article class="beat" data-beat="stage-linear">
+          <h4>Stage the Linear team with a project and issues.</h4>
+          <div class="do-box">
+            <ul><li>Sign into Linear and open your private team.</li></ul>
+          </div>
+          <div class="paste">
+            <div class="paste-head">
+              <span>Paste in Grok Build</span>
+              <button type="button" class="copy">Copy</button>
+            </div>
+            <pre>/stage-linear {{ link to private team }}</pre>
+          </div>
+        </article>
         <article class="beat" data-beat="optional-cloud-command-center" data-feature="Cloud Agents">
           <h4>Plan the command center on a Cloud Agent.</h4>
           <p class="say">This plan runs on a remote machine, so it keeps going while I do the keyboard walkthrough locally.</p>
