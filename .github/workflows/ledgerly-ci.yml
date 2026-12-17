@@ -44,7 +44,7 @@ jobs:
         run: npm run lint
 
       - name: Typecheck
-        run: npx tsc --noEmit
+        run: npx next typegen && npx tsc --noEmit
 
       # Creates prisma/dev.db and loads the deterministic Fieldnote data.
       - name: Seed database
