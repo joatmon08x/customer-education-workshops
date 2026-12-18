@@ -1,0 +1,12 @@
+{
+  "name": "security-report",
+  "displayName": "Security report",
+  "version": "1.0.0",
+  "description": "Find open security issues and file a plain-language security report in the app's Linear project.",
+  "author": {
+    "name": "Fieldnote Workspace",
+    "email": "avery.quinn@fieldnote.example"
+  },
+  "keywords": ["linear", "security", "mcp", "ledgerly"],
+  "mcpServers": "./mcp.json"
+}
